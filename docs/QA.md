@@ -2,7 +2,8 @@
 
 - Datum: 06.12.2026
 - Version: `onleihe 0.1.0`
-- Commit: `3c38e88` (`docs(ux): UX-Gate-Bericht`), identisch mit `origin/main` (`git ls-remote` = `3c38e88`)
+- Commit: `3c38e88` (`docs(ux): UX-Gate-Bericht`)
+- Nachprüfung: 06.12.2026 nach Fix `00adbe2` (`fix: Autor-Filter clientseitig als Teiltreffer anwenden`)
 - Frische Installation: `pipx install git+https://github.com/smlfg/onleihe-cli` in `./scratch/pipx`, Protokoll `scratch/qa/pipx-install.log`
 - Aufruf ausschließlich über `PATH=$PWD/scratch/pipx/bin:$PATH`; installierte Quelle stimmt Datei für Datei mit `src/onleihe/` überein.
 - Alle echten Zugriffe waren lesend (Gast-Token). Login, Konto und schreibende Aktionen wurden live nicht ausgeführt, weil kein Konto freigegeben ist; dafür lief der komplette Schnellstart gegen `tests/harness/fake_server.py`.
@@ -30,7 +31,7 @@
 | Filter `--verfuegbar` über alle Treffer | `… --verfuegbar --limit 100 --json` | nur freie Treffer | OK | `suche_verfuegbar.json`: 3/3 `verfuegbar: true` |
 | Filter `--sprache de` über alle Treffer | `… --sprache de --limit 100 --json` | nur `ger` | OK | `suche_sprache.json`: 8/8 `sprache: ["ger"]` |
 | Filter `--autor` exakt | `… --autor "Delia Owens" --limit 100 --json` | 1 Treffer | OK | `suche_autor.json`: `anzahl: 1`, `Delia Owens` |
-| Filter `--autor` Teiltreffer/klein | `… --autor owens` bzw. `--autor "delia owens"` | 1 Treffer (Teiltreffer, ohne Groß/Klein) | **FAIL** | `autor_owens.json` und `autor_lower_exact.json`: je `anzahl: 0`; ohne Filter 8 Treffer |
+| Filter `--autor` Teiltreffer/klein | `… --autor owens` bzw. `--autor "delia owens"` | 1 Treffer (Teiltreffer, ohne Groß/Klein) | OK (nach Fix 00adbe2) | `autor_owens.json`, `autor_lower_exact.json`, `autor_upper_exact.json`: je `anzahl: 1`, `Delia Owens` |
 | Sortierung `titel` | `… --sortierung titel --limit 10 --json` | alphabetisch | OK | `suche_sort_titel.json`: `Das Porzellanzimmer`, `Der Einsiedlersommer`, … |
 | Sortierung `neu` | `… --sortierung neu --limit 10 --json` | Jahr absteigend | OK | `suche_sort_neu.json`: 2026, 2026, 2025, 2024, … |
 | Limit liefert genau N | `onleihe suche "Liebe" --limit 5 --json` | 5 eindeutige Treffer | OK | `suche_liebe5.json`: `anzahl: 5` |
@@ -55,17 +56,16 @@
 | Namensauflösung Bibliothek | `--bibliothek "stadtbibliothek heilbronn"`, `"Heilbronn"`, `"Stadtbücherei Künzelsau"` | Bibliothek gefunden | OK | `name_lower.out`, `name_partial.out`, `name_umlaut.out` |
 | Rechte Config | `stat` auf `…/onleihe-cli` und `config` | Ordner 0700, Datei 0600 | OK | `700` / `600` |
 | Keine Tracebacks | alle PTY-/Live-Logs | kein `Traceback` | OK | `grep` über `scratch/qa/**/*.log`, `*.err`, `*.out` |
-| Testsuite | `scratch/venv/bin/pytest -q` | grün | OK | `98 passed, 14 warnings in 138.67s` |
+| Testsuite | `scratch/venv/bin/pytest -q` | grün | OK | `101 passed, 14 warnings in 141.61s` (nach Fix `00adbe2`) |
 
-Zählung: **44 OK / 45 Prüfungen**, 1 FAIL.
+Zählung: **45 OK / 45 Prüfungen**, 0 FAIL.
 
-## Offene FAILs
+## Behobene FAILs
 
-1. `--autor` liefert bei Teiltreffern und abweichender Groß-/Kleinschreibung 0 Treffer, obwohl die Suche ohne Filter den Autor findet. Das widerspricht `README.md` („Teiltreffer ohne Groß-/Kleinschreibung“) und `INTERFACE.md`.
-   - Beleg: `onleihe suche "Gesang der Flusskrebse" --typ ebook --autor owens --limit 100 --json` → `{"anzahl": 0, "treffer": []}` (Exit 0).
-   - Beleg: `--autor "delia owens"` → `anzahl: 0`; `--autor "DELIA OWENS"` → `anzahl: 0`; `--autor "Delia Owens"` → `anzahl: 1`.
-   - Ursache (Hypothese, nicht gefixt): Der Autor wird als exakter `authors_fullName`-PostFilter an die API gesendet. Die API liefert dadurch schon 0 Treffer, bevor der clientseitige Teiltreffer-/casefold-Filter greifen kann.
-   - Nächster Schritt für den Entwickler: Autor nicht als exakten PostFilter senden (oder ein Teiltreffer-Feld nutzen) und die Filterung clientseitig über nachgeladene Seiten durchführen.
+1. `--autor` liefert bei Teiltreffern und abweichender Groß-/Kleinschreibung 0 Treffer, obwohl die Suche ohne Filter den Autor findet. Behoben in `00adbe2`: Der Autor wird nicht mehr als exakter `authors_fullName`-PostFilter an die Quelle gesendet, sondern clientseitig über die nachgeladenen Seiten als Teiltreffer ohne Groß-/Kleinschreibung gefiltert.
+   - Beleg nach Fix: `onleihe suche "Gesang der Flusskrebse" --typ ebook --autor owens --limit 100 --json` → `anzahl: 1` (`Delia Owens`).
+   - Beleg nach Fix: `--autor "delia owens"` und `--autor "DELIA OWENS"` → je `anzahl: 1`; ohne Filter weiterhin 8 Treffer.
+   - Regressionstests: `tests/test_cli.py` und `tests/acceptance/test_filter_limit.py` prüfen, dass kein `authors_fullName`-PostFilter gesendet wird und Teiltreffer/Groß-/Kleinschreibung clientseitig greifen.
 
 ## Beobachtungen (kein FAIL)
 
