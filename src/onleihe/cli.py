@@ -513,7 +513,7 @@ def _cmd_verbund(args: argparse.Namespace, as_json: bool) -> int:
         }
     }
     return _finish(
-        data, f"Standard: {name} – Verbund {verbund_name}", as_json
+        data, f"Standard: {name} – {verbund_name}", as_json
     )
 
 
