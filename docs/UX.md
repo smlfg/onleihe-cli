@@ -1,92 +1,130 @@
-# UX-Spec: kurstool
+# UX-Spec: onleihe
 
-Diese Datei ist die Vorlage für `docs/UX.md` in jedem neuen Repo. Sie wird vor der ersten Codezeile ausgefüllt. Alle Befehle sind so abtippbar, wie ein Mensch sie im Terminal eingibt. Beispielwerte (Tool `kurstool`, Kursnummern, Mails auf `.invalid`) werden durch die echten Werte des Projekts ersetzt.
-
-Ablauf beim Ausfüllen:
-
-1. Website live öffnen und die drei wichtigsten Aufgaben eines Menschen heraussuchen.
-2. Jede Aufgabe als Sitzung mitschreiben: Befehl, Eingabe, erwartete Ausgabe.
-3. Lesende Routen und alle Formularschritte der schreibenden Aktion ergänzen.
-4. Fixtures unter `tests/fixtures/ux/` ablegen.
-5. `python tests/harness/ux_check.py --spec-only` laufen lassen; erst bei grünem UX01 weiterbauen.
+Diese UX-Spec beschreibt die Onleihe 3.0 als Terminal-Werkzeug `onleihe`. Alle Befehle sind so abtippbar, wie ein Mensch sie eingibt. Die Live-Erkundung fand am 06.12.2026 statt; echte Antworten liegen gekürzt und anonymisiert unter `tests/fixtures/ux/`. Datumsfelder sind auf Tagesgrenzen normalisiert, damit die Wartezeit unabhängig von der Uhrzeit 40 Tage ergibt.
 
 ## Meta
 
-Das Meta-Objekt benennt den Befehlsnamen im PATH, den Installationsbefehl und alle Umgebungsvariablen. `base_url_env` ist Pflicht, sobald es Routen oder Formsteps gibt. `credential_env` führt dazu, dass das Tool einen `login`-Befehl haben muss.
+`ONLEIHE_HEUTE` ist nur für deterministische Tests gesetzt (Wartezeiten und Datumsausgaben). `ONLEIHE_API_BASE_URL` ersetzt `https://api.onleihe.de` durch einen Fake-Server. Die Zugangsdaten kommen im Betrieb aus `onleihe login`; die Env-Variablen sind nur für Agenten.
 
 ```ux-meta
-{"tool": "kurstool",
- "install": "pipx install git+https://github.com/smlfg/kurstool-cli",
- "base_url_env": "KURSTOOL_BASE_URL",
- "env": {"KURSTOOL_STATUSGRUPPE": "studierende"},
- "credential_env": ["KURSTOOL_LOGIN_USER", "KURSTOOL_LOGIN_PASSWORD"]}
+{"tool": "onleihe",
+ "install": "pipx install git+https://github.com/smlfg/onleihe-cli",
+ "base_url_env": "ONLEIHE_API_BASE_URL",
+ "env": {"ONLEIHE_HEUTE": "2026-12-06"},
+ "credential_env": ["ONLEIHE_USER", "ONLEIHE_PASSWORD"]}
 ```
 
 ## Sitzungen
 
-Jede Sitzung ist eine Nutzer-Aufgabe. Es müssen mindestens drei sein, darunter Login, Suche per Name und eine schreibende Aktion. `$` ist ein Befehl, `>` eine Eingabe, `<` eine erwartete Ausgabe und `!` der erwartete Exit-Code. Der Installationsbefehl wird von der Harness durch eine lokale Installation in ein frisches venv ersetzt.
-
 ### Installation und Login
 
-Der Login fragt im Terminal interaktiv nach Benutzer und Passwort. Das Passwort wird nicht angezeigt und nicht gespeichert; die Sitzung landet im Schlüsselbund oder in einer Datei mit Rechten 0600. Die Zugangsdaten stammen aus einem Testkonto, nie aus echten Daten.
+Der Login fragt Verbund, Bibliothek, Ausweisnummer und Passwort interaktiv. Das Passwort wird verdeckt eingegeben und nicht gespeichert. Tokens und Zugang landen in `~/.config/onleihe-cli/config` (Ordner 0700, Datei 0600). Als Login-Beweis wird nach dem Login das Konto geladen. Die Antworten `login_synthetisch.json`, `my_media_synthetisch.json` und die Kontozeile sind synthetisch, weil für dieses Tool kein echtes Bibliothekskonto freigegeben wurde; sie sind an ihren Dateinamen erkennbar.
 
 ```ux-session
-$ pipx install git+https://github.com/smlfg/kurstool-cli
-< kurstool
-$ kurstool login
-< Benutzer:
-> max.mustermann@example.invalid
+$ pipx install git+https://github.com/smlfg/onleihe-cli
+< onleihe
+$ onleihe login
+< Verbund (Name, z. B. heilbronnfranken):
+> heilbronnfranken
+< Bibliothek (Name oder Nummer):
+> Stadtbibliothek Heilbronn
+< Ausweisnummer:
+> testausweis
 < Passwort:
 > geheim
-< Login erfolgreich
+< Login erfolgreich: testausweis (Stadtbibliothek Heilbronn)
+$ onleihe konto
+< Konto: testausweis – Stadtbibliothek Heilbronn
+< Ausgeliehen (1/15):
+<   1) Der Gesang der Flusskrebse – Rückgabe 20.12.2026
+< Vorgemerkt (1/10):
+<   1) Moorlande – Position 2
+< Merkzettel (2):
+<   1) Das Porzellanzimmer
+<   2) Wie Risse in der Erde
 ! exit 0
 ```
 
-### Kurse nach Namen suchen
+### Verbund wählen, nach Namen suchen und Medium anzeigen
 
-Der Suchbegriff ist positional. Die Ausgabe zeigt Namen und Kursnummer, damit ein Mensch ohne Nachschlagen weiterarbeiten kann.
+Der Verbund wird per Namensteil gewählt, die Bibliothek per Name. Der Suchbegriff ist positional, der Medientyp ein Filter. Die Nummern der Treffer gelten für `onleihe zeige` und `onleihe vormerken`. Die Trefferliste stammt aus einer echten Suche mit Gast-Token gegen die Onleihe-API (8 eBook-Treffer, erster Treffer nicht verfügbar).
 
 ```ux-session
-$ kurstool search volleyball
-< 1) Volleyball Anfänger (Kurs 32304)
-< 2) Volleyball Fortgeschritten (Kurs 32305)
+$ onleihe verbund heilbronnfranken
+< Bibliothek (Name oder Nummer):
+> Stadtbibliothek Heilbronn
+< Standard: Stadtbibliothek Heilbronn – Verbund Heilbronn
+$ onleihe suche "Gesang der Flusskrebse" --typ ebook
+< 1) Der Gesang der Flusskrebse – Delia Owens (eBook, 2019) – nicht verfügbar, Wartezeit ca. 40 Tage
+< 2) Wie Risse in der Erde – Clare Leslie Hall (eBook, 2026) – nicht verfügbar
+$ onleihe zeige 1
+< Titel: Der Gesang der Flusskrebse
+< Autor: Delia Owens
+< Verlag: Carl Hanser Verlag GmbH & Co. KG
+< Jahr: 2019
+< Medientyp: eBook
+< Verfügbarkeit: nicht verfügbar, Wartezeit ca. 40 Tage
 ! exit 0
 ```
 
-### Kurs verbindlich buchen
+### Medium verbindlich vormerken
 
-Die schreibende Aktion zeigt zuerst Kurs, Ort und Preis. Danach fragt sie mit Default Nein. Erst nach `j` werden alle Formularschritte bis zur endgültigen Bestätigung gesendet. Bei `N` endet der Befehl ohne Request an einen Schritt ohne `before_confirm`.
+Die schreibende Aktion braucht ein angemeldetes Konto. Die Sitzung meldet sich daher zuerst synthetisch an; danach sucht sie und zeigt vor der Bestätigung Titel, Autor und Medientyp. Die Rückfrage hat Default Nein. Bei `N` endet der Befehl, ohne den Schritt ohne `before_confirm` zu senden. Erst nach `j` wird die Vormerkung gesendet. Alle Formularschritte sind synthetisch, weil die Vormerkung live nie ausgeführt wird; der echte Request-Pfad und der Body stammen aus dem Onleihe-3.0-Bundle.
 
 ```ux-session
-$ kurstool book "Volleyball Anfänger"
-< Kurs: Volleyball Anfänger (32304)
-< Ort: Sporthalle Nord
-< Preis: 25,00 EUR
-< Buchung verbindlich? [j/N]
+$ onleihe login
+< Verbund (Name, z. B. heilbronnfranken):
+> heilbronnfranken
+< Bibliothek (Name oder Nummer):
+> Stadtbibliothek Heilbronn
+< Ausweisnummer:
+> testausweis
+< Passwort:
+> geheim
+< Login erfolgreich: testausweis (Stadtbibliothek Heilbronn)
+$ onleihe suche "Gesang der Flusskrebse" --typ ebook
+< 1) Der Gesang der Flusskrebse – Delia Owens (eBook, 2019) – nicht verfügbar, Wartezeit ca. 40 Tage
+$ onleihe vormerken 1
+< 1) Der Gesang der Flusskrebse – Delia Owens (eBook)
+< Vormerkung verbindlich? [j/N]
 > j
-< Buchung bestätigt
-< Bestätigungsnummer: KB-2026-0042
+< Vormerkung bestätigt: Der Gesang der Flusskrebse (Position 4)
 ! exit 0
 ```
 
 ## Lesende Routen
 
-Hier stehen alle Routen, die die Sitzungen gegen den Fake-Server brauchen. `path` wird ohne Querystring exakt verglichen; `query_contains` ist optional. Der Login ist ein POST, löst aber keine Buchung aus und gehört deshalb zu den lesenden Routen. Die Antwortdateien liegen relativ zum Repo.
+Die IDs sind aus der Live-Erkundung: Verbund `heilbronnfranken` → Onleihe-ID `6964fc789d468a92eb935aa1`, Bibliothek `Stadtbibliothek Heilbronn` → `6964fc789d468a92eb935aa2`, erster Treffer → Produkt `67092f9be0c0253d151151e7`.
+
+Der Login ist ein POST, löst aber keine Ausleihe oder Vormerkung aus und gehört deshalb zu den lesenden Routen. Die Login-Antwort ist synthetisch und als solche benannt. Die Route für die nicht gefundene Produkt-ID dokumentiert den Fehlerfall (HTTP 404, Exit 1 mit nächstem Schritt).
 
 ```ux-routes
-[{"method":"POST","path":"/login","response":"tests/fixtures/ux/login_erfolg.html","status":200,"content_type":"text/html; charset=utf-8"},
- {"method":"GET","path":"/kurse","query_contains":"volleyball","response":"tests/fixtures/ux/kurse.html","status":200,"content_type":"text/html; charset=utf-8"},
- {"method":"GET","path":"/kurse/32304","response":"tests/fixtures/ux/kurs_32304.html","status":200,"content_type":"text/html; charset=utf-8"}]
+[{"method":"GET","path":"/management/v1/auth/domains","query_contains":"host=heilbronnfranken.onleihe.de","response":"tests/fixtures/ux/domains_heilbronnfranken.json","status":200,"content_type":"application/json; charset=utf-8"},
+ {"method":"GET","path":"/user-application/v2/auth/libraries","query_contains":"onleiheIds=6964fc789d468a92eb935aa1","response":"tests/fixtures/ux/bibliotheken_heilbronnfranken.json","status":200,"content_type":"application/json; charset=utf-8"},
+ {"method":"GET","path":"/user-application/v1/auth/libraries/6964fc789d468a92eb935aa2/login-method","response":"tests/fixtures/ux/login_methode_upa.json","status":200,"content_type":"application/json; charset=utf-8"},
+ {"method":"POST","path":"/user-application/v1/auth/login","response":"tests/fixtures/ux/login_synthetisch.json","status":200,"content_type":"application/json; charset=utf-8"},
+ {"method":"GET","path":"/ui/v2/pages/library/6964fc789d468a92eb935aa2/my-account","response":"tests/fixtures/ux/my_account.json","status":200,"content_type":"application/json; charset=utf-8"},
+ {"method":"GET","path":"/ui/v2/pages/my-media","response":"tests/fixtures/ux/my_media_synthetisch.json","status":200,"content_type":"application/json; charset=utf-8"},
+ {"method":"POST","path":"/ui/v1/onleihe/6964fc789d468a92eb935aa1/search","query_contains":"libraryId=6964fc789d468a92eb935aa2","response":"tests/fixtures/ux/suche_gesang_ebook.json","status":200,"content_type":"application/json; charset=utf-8"},
+ {"method":"GET","path":"/ui/v2/pages/product-details/67092f9be0c0253d151151e7","response":"tests/fixtures/ux/detail_gesang.json","status":200,"content_type":"application/json; charset=utf-8"},
+ {"method":"GET","path":"/ui/v2/pages/product-details/000000000000000000000000","response":"tests/fixtures/ux/detail_nicht_gefunden.json","status":404,"content_type":"application/json; charset=utf-8"}]
 ```
 
 ## Formularschritte der schreibenden Aktion
 
-Die Liste enthält ALLE Requests in Reihenfolge, bis die Buchung endgültig bestätigt ist. `sends` nennt Feldnamen, die im Body vorkommen müssen; ein `*` am Ende erlaubt Präfix-Treffer. `before_confirm: true` ist nur für Schritte erlaubt, die vor der `[j/N]`-Frage laufen und nichts verbindlich auslösen, zum Beispiel das Öffnen des Formulars. `live: erkundet` heißt lesend auf der echten Seite gesehen, `live: synthetisch` heißt nachgebaut und als solches markiert.
+Die Vormerkung ist ein einziger POST nach der Bestätigung. Der Pfad und der Body (`automaticAcceptance`) sind aus dem Bundle abgeleitet; ausgeführt wird er live nie, deshalb `"live": "synthetisch"`. Die Antwort `vormerken_synthetisch.json` ist ebenfalls synthetisch.
 
 ```ux-formsteps
-[{"id":"formular_oeffnen","method":"POST","path":"/buchen/32304","sends":["kurs_id"],"response":"tests/fixtures/ux/buchen_formular.html","before_confirm":true,"live":"erkundet"},
- {"id":"teilnehmerdaten","method":"POST","path":"/buchen/32304","sends":["vorname","nachname","email","statusgruppe"],"response":"tests/fixtures/ux/buchen_uebersicht.html","live":"synthetisch"},
- {"id":"verbindlich","method":"POST","path":"/buchen/32304","sends":["bestaetigungstoken"],"response":"tests/fixtures/ux/buchen_bestaetigt.html","final":true,"live":"synthetisch"}]
+[{"id":"vormerkung","method":"POST","path":"/ui/v2/onleihe/6964fc789d468a92eb935aa1/library/6964fc789d468a92eb935aa2/user/000000000000000000000001/profiles/000000000000000000000002/products/67092f9be0c0253d151151e7/reservations","sends":["automaticAcceptance"],"response":"tests/fixtures/ux/vormerken_synthetisch.json","final":true,"live":"synthetisch"}]
 ```
 
-Der letzte Schritt trägt `"final": true`. Fehlt ein Schritt oder endet die Aktion nach dem ersten Request, meldet `ux_check.py` UX08 und `ux_session.py` bricht den Lauf ab. Beide Gates müssen grün sein, bevor der Build als fertig gilt.
+## Befunde der Live-Erkundung
+
+- `GET https://api.onleihe.de/management/v1/auth/domains?host=heilbronnfranken.onleihe.de` liefert den Verbund mit Onleihe-ID `6964fc789d468a92eb935aa1`.
+- `GET https://api.onleihe.de/user-application/v2/auth/libraries?onleiheIds=…&page=1&size=100` liefert alle 45 Bibliotheken des Verbunds; die Suche nach `Heilbronn` findet `Stadtbibliothek Heilbronn`.
+- Gast-Token: `POST /user-application/v1/auth/login` mit `onleiheId` und `libraryId` (ohne Benutzername/Passwort) liefert ein Token für den Katalog.
+- Suche: `POST /ui/v1/onleihe/<onleiheId>/search?libraryId=<libraryId>` mit `query`, `from`, `size`, `userLanguage` und optional `postFilters` (z. B. `mediaType` = `E_BOOK`) sowie `sort`. Nur `searchTerm` im Body wird ignoriert und liefert 0 Treffer; das echte Body-Schema steht im Bundle.
+- „Gesang der Flusskrebse“ ergibt 10 Treffer (8 davon eBooks mit Filter). Seite 2 wurde live mit `from=3` und `size=3` mitgeschnitten (`suche_gesang_seite2.json`); eine erfundene Folgeseite gibt es nicht.
+- Detail: `GET /ui/v2/pages/product-details/<productId>?onleiheId=…&libraryId=…` liefert Beschreibung, Verlag, Jahr, Verfügbarkeit und Wartezeit. Eine unbekannte ID liefert HTTP 404 `product-not-found`.
+- Eine Suche ohne Treffer liefert `totalItems: 0` (`suche_leer.json`); eine Bibliothek ohne Zugriff auf den Katalog liefert HTTP 401 `forbidden` mit Message `You don’t have permission to access the resource library`.
+- Vormerkung nur aus dem Bundle abgeleitet: `POST /ui/v2/onleihe/<onleiheId>/library/<libraryId>/user/<userId>/profiles/<profileId>/products/<productId>/reservations` mit `{"automaticAcceptance": true}`. Die Nutzer- und Profil-IDs stehen in den Claims `uid` und `pid` des Login-Tokens. Live wurde nichts vorgemerkt oder ausgeliehen.
