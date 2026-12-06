@@ -9,6 +9,8 @@ Die beiden Antworten sind echte Live-Mitschnitte derselben Suche: Seite 1
 
 from __future__ import annotations
 
+import json
+
 from conftest import (
     REPO,
     base_routes,
@@ -29,6 +31,15 @@ def _server():
 
 def _search_requests(server: FakeServer):
     return [request for request in server.requests if request.path.endswith("/search")]
+
+
+def _post_filter_fields(server: FakeServer):
+    fields = []
+    for request in _search_requests(server):
+        body = json.loads(request.raw_body.decode("utf-8"))
+        for entry in body.get("postFilters") or []:
+            fields.append(entry.get("field"))
+    return fields
 
 
 def test_verfuegbar_limit_laedt_seite2_nach(workdir):
@@ -84,3 +95,32 @@ def test_limit_groesser_als_seitengroesse_liefert_eindeutige_treffer(workdir):
         ids = [item["id"] for item in treffer]
         assert len(ids) == len(set(ids)), f"Doppelte Treffer über Seiten: {ids}"
         assert len(_search_requests(server)) >= 2, "Seite 2 wurde nicht nachgeladen"
+
+
+def test_autor_teiltreffer_wird_clientseitig_gefiltert(workdir):
+    with _server() as server:
+        setup = setup_verbund(workdir, server)
+        assert setup.returncode == 0, setup.combined
+
+        result = run_cli(
+            workdir,
+            server,
+            [
+                "suche",
+                "Gesang der Flusskrebse",
+                "--typ",
+                "ebook",
+                "--autor",
+                "DELIA OWENS",
+                "--limit",
+                "1",
+                "--json",
+            ],
+        )
+        assert result.returncode == 0, result.combined
+        data = parse_json_stdout(result)
+
+        assert data["anzahl"] == 1, data
+        assert data["treffer"][0]["autor"] == "Delia Owens", data
+        fields = _post_filter_fields(server)
+        assert "authors_fullName" not in fields, fields

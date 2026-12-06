@@ -58,7 +58,7 @@ Ohne Login wird ein Gast-Token für die gewählte Bibliothek geholt.
 | `--typ` | `ebook`, `eaudio`, `epaper`, `evideo` | Medientyp-Filter |
 | `--verfuegbar` | Flag | nur aktuell verfügbare Treffer; clientseitig erzwungen |
 | `--sprache` | z. B. `de`, `en`, `fr` | Sprachfilter; als PostFilter an die Quelle |
-| `--autor` | `NAME` | Autor-Filter; als PostFilter an die Quelle |
+| `--autor` | `NAME` | Autor-Filter; clientseitig als Teiltreffer ohne Groß-/Kleinschreibung |
 | `--sortierung` | `neu`, `titel`, `relevanz` | Sortierung (Default `relevanz`) |
 | `--limit` | `1..100`, Default `20` | maximale Trefferzahl |
 

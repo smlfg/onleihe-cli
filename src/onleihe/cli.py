@@ -696,9 +696,7 @@ def _cmd_logout(args: argparse.Namespace, as_json: bool) -> int:
     return _finish({"status": "abgemeldet"}, "Abgemeldet.", as_json)
 
 
-def _post_filters(
-    typ: str | None, lang: str | None, author: str | None
-) -> list[dict[str, Any]]:
+def _post_filters(typ: str | None, lang: str | None) -> list[dict[str, Any]]:
     filters: list[dict[str, Any]] = []
     if typ:
         filters.append(
@@ -714,15 +712,6 @@ def _post_filters(
             {
                 "field": "language",
                 "values": [lang],
-                "type": "TERMS",
-                "operator": "OR",
-            }
-        )
-    if author:
-        filters.append(
-            {
-                "field": "authors_fullName",
-                "values": [author],
                 "type": "TERMS",
                 "operator": "OR",
             }
@@ -769,7 +758,7 @@ def _run_search(
     offset = 0
     page_number = 1
     token = _guest_token(api, oid, lid)
-    filters = _post_filters(typ, lang, author)
+    filters = _post_filters(typ, lang)
     seen: set[str] = set()
     hits: list[dict[str, Any]] = []
     iterations = 0
