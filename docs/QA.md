@@ -57,7 +57,7 @@
 | Keine Tracebacks | alle PTY-/Live-Logs | kein `Traceback` | OK | `grep` über `scratch/qa/**/*.log`, `*.err`, `*.out` |
 | Testsuite | `scratch/venv/bin/pytest -q` | grün | OK | `98 passed, 14 warnings in 138.67s` |
 
-Zählung: **43 OK / 44 Prüfungen**, 1 FAIL.
+Zählung: **44 OK / 45 Prüfungen**, 1 FAIL.
 
 ## Offene FAILs
 
