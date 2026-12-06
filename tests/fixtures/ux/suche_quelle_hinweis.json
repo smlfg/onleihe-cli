@@ -1,0 +1,7 @@
+{
+  "statusCode": 401,
+  "status": "Unauthorized",
+  "message": "You don’t have permission to access the resource library",
+  "messageId": "forbidden",
+  "timestamp": "2026-12-06T08:44:20.392718163Z"
+}

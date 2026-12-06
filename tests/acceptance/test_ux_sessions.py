@@ -1,0 +1,123 @@
+"""Akzeptanztests aus den drei abtippbaren UX-Sitzungen in docs/UX.md."""
+
+from __future__ import annotations
+
+import pytest
+
+from conftest import (
+    REPO,
+    document_spec,
+    run_cli,
+    run_pty_steps,
+)
+
+from fake_server import FakeServer
+
+
+def test_sitzung_installation_login_und_konto(workdir):
+    with FakeServer(document_spec(), REPO) as server:
+        login = run_pty_steps(
+            workdir,
+            server,
+            ["login"],
+            [
+                ("Verbund", "heilbronnfranken"),
+                ("Bibliothek", "Stadtbibliothek Heilbronn"),
+                ("Ausweisnummer", "testausweis"),
+                ("Passwort", "geheim"),
+            ],
+        )
+        assert login.returncode == 0, login.combined
+        assert "Login erfolgreich: testausweis" in login.combined
+
+        konto = run_cli(workdir, server, ["konto"], tty=True)
+        assert konto.returncode == 0, konto.combined
+        assert "Konto: testausweis" in konto.combined
+        assert "Ausgeliehen (1/15):" in konto.combined
+        assert "Der Gesang der Flusskrebse" in konto.combined
+        assert "Rückgabe 20.12.2026" in konto.combined
+        assert "Vorgemerkt (1/10):" in konto.combined
+        assert "Moorlande" in konto.combined
+        assert "Position 2" in konto.combined
+        assert "Merkzettel (2):" in konto.combined
+        assert "Das Porzellanzimmer" in konto.combined
+        assert "Wie Risse in der Erde" in konto.combined
+        assert "Traceback (most recent call last)" not in konto.combined
+
+
+def test_sitzung_verbund_suche_und_zeige(workdir):
+    with FakeServer(document_spec(), REPO) as server:
+        verbund = run_pty_steps(
+            workdir,
+            server,
+            ["verbund", "heilbronnfranken"],
+            [("Bibliothek", "Stadtbibliothek Heilbronn")],
+        )
+        assert verbund.returncode == 0, verbund.combined
+        assert "Standard: Stadtbibliothek Heilbronn" in verbund.combined
+        assert "Verbund Heilbronn" in verbund.combined
+
+        suche = run_cli(
+            workdir,
+            server,
+            ["suche", "Gesang der Flusskrebse", "--typ", "ebook"],
+            tty=True,
+        )
+        assert suche.returncode == 0, suche.combined
+        assert "1) Der Gesang der Flusskrebse" in suche.combined
+        assert "Delia Owens" in suche.combined
+        assert "eBook" in suche.combined
+        assert "nicht verfügbar, Wartezeit ca. 40 Tage" in suche.combined
+        assert "2) Wie Risse in der Erde" in suche.combined
+
+        zeige = run_cli(workdir, server, ["zeige", "1"], tty=True)
+        assert zeige.returncode == 0, zeige.combined
+        assert "Titel: Der Gesang der Flusskrebse" in zeige.combined
+        assert "Autor: Delia Owens" in zeige.combined
+        assert "Verlag: Carl Hanser Verlag GmbH & Co. KG" in zeige.combined
+        assert "Jahr: 2019" in zeige.combined
+        assert "Medientyp: eBook" in zeige.combined
+        assert "Verfügbarkeit: nicht verfügbar, Wartezeit ca. 40 Tage" in zeige.combined
+        assert "Traceback (most recent call last)" not in zeige.combined
+
+
+def test_sitzung_medium_vormerken(workdir):
+    with FakeServer(document_spec(), REPO) as server:
+        login = run_pty_steps(
+            workdir,
+            server,
+            ["login"],
+            [
+                ("Verbund", "heilbronnfranken"),
+                ("Bibliothek", "Stadtbibliothek Heilbronn"),
+                ("Ausweisnummer", "testausweis"),
+                ("Passwort", "geheim"),
+            ],
+        )
+        assert login.returncode == 0, login.combined
+
+        suche = run_cli(
+            workdir,
+            server,
+            ["suche", "Gesang der Flusskrebse", "--typ", "ebook"],
+            tty=True,
+        )
+        assert suche.returncode == 0, suche.combined
+        assert "1) Der Gesang der Flusskrebse" in suche.combined
+
+        vormerken = run_pty_steps(
+            workdir,
+            server,
+            ["vormerken", "1"],
+            [("[j/N]", "j")],
+        )
+        assert vormerken.returncode == 0, vormerken.combined
+        assert "1) Der Gesang der Flusskrebse" in vormerken.combined
+        assert "Delia Owens" in vormerken.combined
+        assert "(eBook)" in vormerken.combined
+        assert "Vormerkung bestätigt: Der Gesang der Flusskrebse" in vormerken.combined
+        assert "Position 4" in vormerken.combined
+        assert "Traceback (most recent call last)" not in vormerken.combined
+
+        sent = [step_id for step_id, _ in server.sent_formsteps()]
+        assert "vormerkung" in sent, f"Formsteps gesendet: {sent}"
