@@ -1,0 +1,323 @@
+{
+ "page": 1,
+ "size": 100,
+ "totalItems": 45,
+ "totalPages": 1,
+ "content": [
+  {
+   "id": "6964fc799d468a92eb935ab3",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Mediathek Abstatt",
+   "city": "Abstatt",
+   "postalCode": "74232"
+  },
+  {
+   "id": "6964fc789d468a92eb935aa3",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Mediathek Bad Friedrichshall",
+   "city": "Bad Friedrichshall",
+   "postalCode": "74177"
+  },
+  {
+   "id": "6964fc799d468a92eb935ab8",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Stadtbücherei Bad Mergentheim",
+   "city": "Bad Mergentheim",
+   "postalCode": "97980"
+  },
+  {
+   "id": "6964fc789d468a92eb935aa4",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Stadt- und Kurbücherei Bad Rappenau",
+   "city": "Bad Rappenau",
+   "postalCode": "74906"
+  },
+  {
+   "id": "6964fc799d468a92eb935ac4",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Mediothek Boxberg",
+   "city": "Boxberg",
+   "postalCode": "97944"
+  },
+  {
+   "id": "6964fc789d468a92eb935aa5",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Stadtbücherei Brackenheim",
+   "city": "Brackenheim",
+   "postalCode": "74336"
+  },
+  {
+   "id": "6964fc7a9d468a92eb935ace",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Bretzfelder Bücherei",
+   "city": "Bretzfeld",
+   "postalCode": "74626"
+  },
+  {
+   "id": "6964fc799d468a92eb935aae",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Stadtbücherei Crailsheim",
+   "city": "Crailsheim",
+   "postalCode": "74564"
+  },
+  {
+   "id": "6964fc7a9d468a92eb935acd",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Öffentliche Bücherei Creglingen",
+   "city": "Creglingen",
+   "postalCode": "97993"
+  },
+  {
+   "id": "6964fc799d468a92eb935abc",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Stadtbücherei Eppingen",
+   "city": "Eppingen",
+   "postalCode": "75031"
+  },
+  {
+   "id": "6964fc799d468a92eb935abe",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Ortsbücherei Flein",
+   "city": "Flein",
+   "postalCode": "74223"
+  },
+  {
+   "id": "6964fc799d468a92eb935ab2",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Stadtbücherei Gaildorf",
+   "city": "Gaildorf",
+   "postalCode": "74405"
+  },
+  {
+   "id": "6964fc799d468a92eb935ab4",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Bücherei Gemmingen",
+   "city": "Gemmingen",
+   "postalCode": "75050"
+  },
+  {
+   "id": "6964fc799d468a92eb935ab1",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Stadtbücherei Gundelsheim",
+   "city": "Gundelsheim",
+   "postalCode": "74831"
+  },
+  {
+   "id": "6964fc789d468a92eb935aa6",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Mediothek Güglingen",
+   "city": "Güglingen",
+   "postalCode": "74363"
+  },
+  {
+   "id": "6964fc789d468a92eb935aa2",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Stadtbibliothek Heilbronn",
+   "city": "Heilbronn",
+   "postalCode": "74072"
+  },
+  {
+   "id": "6964fc799d468a92eb935ac0",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Mediothek Ilsfeld",
+   "city": "Ilsfeld",
+   "postalCode": "74360"
+  },
+  {
+   "id": "6964fc799d468a92eb935aac",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Gemeindebücherei Kirchardt",
+   "city": "Kirchardt",
+   "postalCode": "74912"
+  },
+  {
+   "id": "6964fc7a9d468a92eb935aca",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Stadtbücherei Kirchberg",
+   "city": "Kirchberg an der Jagst",
+   "postalCode": "74592"
+  },
+  {
+   "id": "69b9c2266c08fe7e476119b0",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Stadtbücherei Külsheim",
+   "city": "Külsheim",
+   "postalCode": "97900"
+  },
+  {
+   "id": "6964fc7a9d468a92eb935ac9",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Stadtbücherei Künzelsau",
+   "city": "Künzelsau",
+   "postalCode": "74653"
+  },
+  {
+   "id": "6964fc799d468a92eb935abd",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Bücherei Lauffen (BÖK)",
+   "city": "Lauffen a. N.",
+   "postalCode": "74348"
+  },
+  {
+   "id": "6964fc799d468a92eb935ab5",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Bücherei Leingarten",
+   "city": "Leingarten",
+   "postalCode": "74211"
+  },
+  {
+   "id": "6964fc799d468a92eb935aaf",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Mediathek Mosbach",
+   "city": "Mosbach",
+   "postalCode": "74821"
+  },
+  {
+   "id": "6964fc799d468a92eb935aa7",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Mediathek Möckmühl",
+   "city": "Möckmühl",
+   "postalCode": "74219"
+  },
+  {
+   "id": "6964fc799d468a92eb935aa8",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Mediathek Neckarsulm",
+   "city": "Neckarsulm",
+   "postalCode": "74172"
+  },
+  {
+   "id": "6964fc799d468a92eb935abb",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Medienwelt Bücherei Neckarwestheim",
+   "city": "Neckarwestheim",
+   "postalCode": "74382"
+  },
+  {
+   "id": "6964fc799d468a92eb935ac2",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Stadtbücherei Neuenstein",
+   "city": "Neuenstein",
+   "postalCode": "74632"
+  },
+  {
+   "id": "6964fc7a9d468a92eb935ac6",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Mediothek Niederstetten",
+   "city": "Niederstetten",
+   "postalCode": "97996"
+  },
+  {
+   "id": "6964fc799d468a92eb935ab6",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Ortsbücherei Nordheim",
+   "city": "Nordheim",
+   "postalCode": "74226"
+  },
+  {
+   "id": "6964fc799d468a92eb935aaa",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Gemeindebücherei Obersulm",
+   "city": "Obersulm",
+   "postalCode": "74182"
+  },
+  {
+   "id": "6964fc799d468a92eb935aba",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Gemeindebücherei Offenau",
+   "city": "Offenau",
+   "postalCode": "74254"
+  },
+  {
+   "id": "6964fc799d468a92eb935ac5",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Gemeindebücherei Rot am See",
+   "city": "Rot am See",
+   "postalCode": "74585"
+  },
+  {
+   "id": "6964fc799d468a92eb935ac3",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Stadtbücherei Schrozberg",
+   "city": "Schrozberg",
+   "postalCode": "74575"
+  },
+  {
+   "id": "6964fc799d468a92eb935aad",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Mediathek Schwaigern",
+   "city": "Schwaigern",
+   "postalCode": "74193"
+  },
+  {
+   "id": "6964fc799d468a92eb935aab",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Stadtbibliothek Schwäbisch Hall",
+   "city": "Schwäbisch Hall",
+   "postalCode": "74523"
+  },
+  {
+   "id": "6964fc799d468a92eb935abf",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Gemeindebücherei Talheim",
+   "city": "Talheim",
+   "postalCode": "74388"
+  },
+  {
+   "id": "6964fc799d468a92eb935ab9",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Städtische Mediothek Tauberbischofsheim",
+   "city": "Tauberbischofsheim",
+   "postalCode": "97941"
+  },
+  {
+   "id": "6964fc7a9d468a92eb935ac7",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Bücherei Untergruppenbach",
+   "city": "Untergruppenbach",
+   "postalCode": "74199"
+  },
+  {
+   "id": "6964fc7a9d468a92eb935ac8",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Stadtbücherei Weikersheim",
+   "city": "Weikersheim",
+   "postalCode": "97990"
+  },
+  {
+   "id": "6964fc799d468a92eb935ab0",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Stadtbücherei Weinsberg",
+   "city": "Weinsberg",
+   "postalCode": "74189"
+  },
+  {
+   "id": "6964fc799d468a92eb935ab7",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Stadtbücherei Wertheim",
+   "city": "Wertheim",
+   "postalCode": "97877"
+  },
+  {
+   "id": "6964fc7a9d468a92eb935acc",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Bücherei Wüstenrot",
+   "city": "Wüstenrot",
+   "postalCode": "71543"
+  },
+  {
+   "id": "6964fc799d468a92eb935ac1",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Bücherei Zaberfeld",
+   "city": "Zaberfeld",
+   "postalCode": "74374"
+  },
+  {
+   "id": "6964fc799d468a92eb935aa9",
+   "onleiheId": "6964fc789d468a92eb935aa1",
+   "name": "Stadtbücherei Öhringen",
+   "city": "Öhringen",
+   "postalCode": "74613"
+  }
+ ]
+}

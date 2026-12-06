@@ -1,0 +1,7 @@
+{
+ "statusCode": 404,
+ "status": "Not Found",
+ "message": "Unable to find Product with id 000000000000000000000000 of Onleihe 6964fc789d468a92eb935aa1.",
+ "messageId": "product-not-found",
+ "timestamp": "2026-12-06T08:46:59.349302823Z"
+}

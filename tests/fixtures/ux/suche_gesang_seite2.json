@@ -1,0 +1,850 @@
+{
+ "page": 2,
+ "size": 3,
+ "totalItems": 10,
+ "totalPages": 4,
+ "content": [
+  {
+   "productId": "67bc2159ce4aaa677b2f415a",
+   "product": {
+    "id": "67bc2159ce4aaa677b2f415a",
+    "mediaType": "E_BOOK",
+    "title": "Moorlande",
+    "subTitle": "Die Geschichte der Whiteheart-Frauen | Frauenroman | Für Fans von »Die Unbändigen« und »Gesang der Flusskrebse« | Eindrucksvolle Naturbeschreibungen | Weibliche Widerstandskraft",
+    "language": [
+     "ger"
+    ],
+    "languageName": [
+     "Deutsch"
+    ],
+    "authors": [
+     {
+      "firstName": "Bonnie Jo",
+      "lastName": "Campbell",
+      "order": 1
+     }
+    ],
+    "publisher": "HarperCollins eBook",
+    "publicationDate": "2025-03-24T23:00:00Z",
+    "content": "Versteckt im Great Massasauga Sumpf in Michigan, liegt eine kleine Insel, die kein Mann zu betreten wagt. Hier lebt Hermine, von den Menschen der Region ehrfürchtig „Herself“ genannt, die schon Generationen von Frauen von ihren Leiden heilte und in dieser Wildnis selbst drei Töchter und eine Enkeltochter aufzog.Donkey, benannt nach der Eselsmilch die ihr Leben als Säugling rettete, wächst fern ihrer eigensinnigen Mutter, umgeben von Insekten, wuchernden Pflanzen und Klapperschlangen auf. Faszini",
+    "format": [
+     "E_PUB"
+    ]
+   },
+   "status": {
+    "availabilityInformation": {
+     "unlimited": false,
+     "availability": 1,
+     "isAvailable": true
+    },
+    "activeLends": 0,
+    "activeReservations": 0,
+    "readyReservations": 0,
+    "maxLendingDuration": 1814400.0,
+    "nextAvailabilityDate": null,
+    "reservable": false,
+    "activeLicenceCount": 1
+   },
+   "lastInStockDate": "2025-04-08T22:00:00Z",
+   "userInformation": null,
+   "productRating": null,
+   "recommendations": null,
+   "job": null,
+   "userAction": [],
+   "banners": []
+  },
+  {
+   "productId": "6a43140c67041a3cb7a037bb",
+   "product": {
+    "id": "6a43140c67041a3cb7a037bb",
+    "mediaType": "E_BOOK",
+    "title": "Der Einsiedlersommer",
+    "subTitle": "Roman | Der große Sommerroman über die heilsame Kraft von Freundschaft und Natur",
+    "language": [
+     "ger"
+    ],
+    "languageName": [
+     "Deutsch"
+    ],
+    "authors": [
+     {
+      "firstName": "Anne",
+      "lastName": "Sverdrup-Thygeson",
+      "order": 1
+     }
+    ],
+    "publisher": "dtv",
+    "publicationDate": "2026-06-30T22:00:00Z",
+    "content": "Die Suche nach dem Käfer und dem, was bewahrt werden muss  – im Leben wie in der Natur\nMit Wärme, feinem Witz und großem sprachlichem Einfühlungsvermögen erzählt Anne Sverdrup-Thygeson von zwei Frauen aus unterschiedlichen Generationen – und von einem Sommer in den uralten Eichenwäldern Norwegens, der zeigt, wie aus Verletzlichkeit neue Kraft erwachsen kann. Dieser berührende, vielschichtige Roman verbindet die Suche nach dem Eremitenkäfer mit einer entscheidenden Frage unserer Zeit: Was müssen ",
+    "format": [
+     "E_PUB"
+    ]
+   },
+   "status": {
+    "availabilityInformation": {
+     "unlimited": false,
+     "availability": 0,
+     "isAvailable": false
+    },
+    "activeLends": 3,
+    "activeReservations": 0,
+    "readyReservations": 0,
+    "maxLendingDuration": 1814400.0,
+    "nextAvailabilityDate": "2026-12-13T19:06:52.176Z",
+    "reservable": true,
+    "activeLicenceCount": 3
+   },
+   "lastInStockDate": "2026-07-07T22:00:00Z",
+   "userInformation": null,
+   "productRating": null,
+   "recommendations": null,
+   "job": null,
+   "userAction": [],
+   "banners": []
+  },
+  {
+   "productId": "67d95cc372a09a70b6988a7a",
+   "product": {
+    "id": "67d95cc372a09a70b6988a7a",
+    "mediaType": "E_BOOK",
+    "title": "Der gefrorene Fluss",
+    "subTitle": "Ausgabe ebook",
+    "language": [
+     "ger"
+    ],
+    "languageName": [
+     "Deutsch"
+    ],
+    "authors": [
+     {
+      "firstName": "Ariel",
+      "lastName": "Lawhon",
+      "order": 1
+     }
+    ],
+    "publisher": "Adrian & Wimmelbuchverlag",
+    "publicationDate": "2024-11-20T23:00:00Z",
+    "content": "\"Martha Ballard ist nicht nur eine Hebamme aus Maine, die noch nie eine Gebärende verloren hat. Sie ist auch eine Wahrheitssprecherin und Gerechtigkeitssucherin in einer Zeit, in der Frauen nicht einmal vor Gericht aussagen dürfen. … Wieder einmal vollbringt Lawhon mit einer realen Heldin erzählerische Magie.\" --People Magazine, Buch der Woche\"Fans von Claire Fraser aus 'Outlander' werden Lawhons Martha mögen, die mutig und freimütig ist, wenn es darum geht, die Unschuldigen zu beschützen. … bee",
+    "format": [
+     "E_PUB"
+    ]
+   },
+   "status": {
+    "availabilityInformation": {
+     "unlimited": false,
+     "availability": 0,
+     "isAvailable": false
+    },
+    "activeLends": 3,
+    "activeReservations": 13,
+    "readyReservations": 0,
+    "maxLendingDuration": 1814400.0,
+    "nextAvailabilityDate": "2027-03-24T17:26:11.566Z",
+    "reservable": true,
+    "activeLicenceCount": 3
+   },
+   "lastInStockDate": "2026-07-24T22:00:00Z",
+   "userInformation": null,
+   "productRating": null,
+   "recommendations": null,
+   "job": null,
+   "userAction": [],
+   "banners": []
+  }
+ ],
+ "facets": [
+  {
+   "facetField": "publisher.name",
+   "values": [
+    {
+     "value": "Carl Hanser Verlag GmbH & Co. KG",
+     "count": "2",
+     "displayValue": "Carl Hanser Verlag GmbH & Co. KG"
+    },
+    {
+     "value": "Adrian & Wimmelbuchverlag",
+     "count": "1",
+     "displayValue": "Adrian & Wimmelbuchverlag"
+    },
+    {
+     "value": "BoD - Books on Demand",
+     "count": "1",
+     "displayValue": "BoD - Books on Demand"
+    },
+    {
+     "value": "HarperCollins eBook",
+     "count": "1",
+     "displayValue": "HarperCollins eBook"
+    },
+    {
+     "value": "Hörbuch Hamburg",
+     "count": "1",
+     "displayValue": "Hörbuch Hamburg"
+    },
+    {
+     "value": "Penguin Random House Verlagsgruppe GmbH",
+     "count": "1",
+     "displayValue": "Penguin Random House Verlagsgruppe GmbH"
+    },
+    {
+     "value": "Piper ebooks",
+     "count": "1",
+     "displayValue": "Piper ebooks"
+    },
+    {
+     "value": "der Hörverlag",
+     "count": "1",
+     "displayValue": "der Hörverlag"
+    },
+    {
+     "value": "dtv",
+     "count": "1",
+     "displayValue": "dtv"
+    }
+   ],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "mediaType",
+   "values": [
+    {
+     "value": "E_BOOK",
+     "count": "8",
+     "displayValue": "E_BOOK"
+    },
+    {
+     "value": "E_AUDIO",
+     "count": "2",
+     "displayValue": "E_AUDIO"
+    }
+   ],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "themaCategories.idNormalized",
+   "values": [
+    {
+     "value": "F",
+     "count": "10",
+     "displayValue": "Belletristik und verwandte Gebiete",
+     "values": [
+      {
+       "value": "F|B",
+       "count": "8",
+       "displayValue": "Belletristik: allgemein und literarisch, nicht nach Genre",
+       "values": [
+        {
+         "value": "F|B|A",
+         "count": "7",
+         "displayValue": "Moderne und zeitgenössische Belletristik: allgemein und literarisch"
+        },
+        {
+         "value": "F|B|C",
+         "count": "1",
+         "displayValue": "Klassische Belletristik: allgemein und literarisch"
+        }
+       ]
+      },
+      {
+       "value": "F|X",
+       "count": "6",
+       "displayValue": "Belletristik / Comics / Graphic Novels: erzählerische Themen, Stoffe, Motive",
+       "values": [
+        {
+         "value": "F|X|D",
+         "count": "4",
+         "displayValue": "Belletristik: Themen, Stoffe, Motive: Liebe und Beziehungen"
+        },
+        {
+         "value": "F|X|M",
+         "count": "3",
+         "displayValue": "Belletristik: Themen, Stoffe, Motive: Seelenleben"
+        },
+        {
+         "value": "F|X|B",
+         "count": "1",
+         "displayValue": "Belletristik: Themen, Stoffe, Motive: Heranwachsen"
+        },
+        {
+         "value": "F|X|E",
+         "count": "1",
+         "displayValue": "Belletristik: Themen, Stoffe, Motive: Umwelt / Natur"
+        },
+        {
+         "value": "F|X|K",
+         "count": "1",
+         "displayValue": "Belletristik: Themen, Stoffe, Motive: Gesundheit & Krankheit"
+        },
+        {
+         "value": "F|X|L",
+         "count": "1",
+         "displayValue": "Belletristik: Themen, Stoffe, Motive: Tod, Trauer, Verlust"
+        },
+        {
+         "value": "F|X|R",
+         "count": "1",
+         "displayValue": "Belletristik: Themen, Stoffe, Motive: Regionalroman"
+        },
+        {
+         "value": "F|X|S",
+         "count": "1",
+         "displayValue": "Belletristik: Themen, Stoffe, Motive: Soziales / Soziale Probleme"
+        }
+       ]
+      },
+      {
+       "value": "F|Y",
+       "count": "3",
+       "displayValue": "Belletristik / Comics / Graphic Novels: Besonderheiten",
+       "values": [
+        {
+         "value": "F|Y|T",
+         "count": "3",
+         "displayValue": "Belletristik in Übersetzung"
+        }
+       ]
+      },
+      {
+       "value": "F|C",
+       "count": "2",
+       "displayValue": "Biografischer Roman / Autobiografischer Roman"
+      },
+      {
+       "value": "F|F",
+       "count": "2",
+       "displayValue": "Kriminalromane und Mystery",
+       "values": [
+        {
+         "value": "F|F|J",
+         "count": "1",
+         "displayValue": "Kriminalromane und Mystery: Cosy Mystery"
+        }
+       ]
+      },
+      {
+       "value": "F|H",
+       "count": "2",
+       "displayValue": "Thriller / Spannung",
+       "values": [
+        {
+         "value": "F|H|P",
+         "count": "1",
+         "displayValue": "Politthriller/Justizthriller"
+        }
+       ]
+      },
+      {
+       "value": "F|R",
+       "count": "2",
+       "displayValue": "Liebesromane / Romance",
+       "values": [
+        {
+         "value": "F|R|H",
+         "count": "1",
+         "displayValue": "Historische Liebesromane / Romance"
+        }
+       ]
+      },
+      {
+       "value": "F|T",
+       "count": "2",
+       "displayValue": "Generationenromane, Familiensagas"
+      },
+      {
+       "value": "F|S",
+       "count": "1",
+       "displayValue": "Familienleben"
+      }
+     ]
+    },
+    {
+     "value": "V",
+     "count": "1",
+     "displayValue": "Gesundheit, Beziehungen und Persönlichkeitsentwicklung",
+     "values": [
+      {
+       "value": "V|X",
+       "count": "1",
+       "displayValue": "Körper und Geist",
+       "values": [
+        {
+         "value": "V|X|W",
+         "count": "1",
+         "displayValue": "Mystik, Magie und alternative spirituelle Praktiken",
+         "values": [
+          {
+           "value": "V|X|W|T",
+           "count": "1",
+           "displayValue": "Hexerei und Wicca"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "type": "HIERARCHY",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "rating.value",
+   "values": [
+    {
+     "value": "3.0",
+     "count": "2",
+     "displayValue": "3.0"
+    },
+    {
+     "value": "4.0",
+     "count": "7",
+     "displayValue": "4.0"
+    }
+   ],
+   "type": "HISTOGRAM",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "licence.isAvailable",
+   "values": [
+    {
+     "value": "false",
+     "count": "6",
+     "displayValue": "false"
+    },
+    {
+     "value": "true",
+     "count": "4",
+     "displayValue": "true"
+    }
+   ],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "SINGLE"
+  },
+  {
+   "facetField": "licence.isReservable",
+   "values": [
+    {
+     "value": "true",
+     "count": "10",
+     "displayValue": "true"
+    }
+   ],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "SINGLE"
+  },
+  {
+   "facetField": "inventoryDate",
+   "values": [],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "category_DVB",
+   "values": [
+    {
+     "value": " / Belletristik & Unterhaltung",
+     "count": "7",
+     "displayValue": " / Belletristik & Unterhaltung"
+    },
+    {
+     "value": " / Belletristik & Unterhaltung / Krimi & Thriller / Thriller ",
+     "count": "1",
+     "displayValue": " / Belletristik & Unterhaltung / Krimi & Thriller / Thriller "
+    },
+    {
+     "value": " / Belletristik & Unterhaltung / Romane & Erzählungen / Biografien ",
+     "count": "1",
+     "displayValue": " / Belletristik & Unterhaltung / Romane & Erzählungen / Biografien "
+    },
+    {
+     "value": " / Belletristik & Unterhaltung / Romane & Erzählungen / Liebe & Beziehung ",
+     "count": "1",
+     "displayValue": " / Belletristik & Unterhaltung / Romane & Erzählungen / Liebe & Beziehung "
+    }
+   ],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "language",
+   "values": [
+    {
+     "value": "ger",
+     "count": "10",
+     "displayValue": "ger"
+    }
+   ],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "licence.isUnlimited",
+   "values": [
+    {
+     "value": "false",
+     "count": "10",
+     "displayValue": "false"
+    }
+   ],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "SINGLE"
+  },
+  {
+   "facetField": "authors_fullNameInv",
+   "values": [
+    {
+     "value": "Owens, Delia",
+     "count": "2",
+     "displayValue": "Owens, Delia"
+    },
+    {
+     "value": "Campbell, Bonnie Jo",
+     "count": "1",
+     "displayValue": "Campbell, Bonnie Jo"
+    },
+    {
+     "value": "Ferencik, Erica",
+     "count": "1",
+     "displayValue": "Ferencik, Erica"
+    },
+    {
+     "value": "Fields, Jennie",
+     "count": "1",
+     "displayValue": "Fields, Jennie"
+    },
+    {
+     "value": "Hall, Clare Leslie",
+     "count": "1",
+     "displayValue": "Hall, Clare Leslie"
+    },
+    {
+     "value": "Lawhon, Ariel",
+     "count": "1",
+     "displayValue": "Lawhon, Ariel"
+    },
+    {
+     "value": "Sahota, Sunjeev",
+     "count": "1",
+     "displayValue": "Sahota, Sunjeev"
+    },
+    {
+     "value": "Schwing, Emily",
+     "count": "1",
+     "displayValue": "Schwing, Emily"
+    },
+    {
+     "value": "Sverdrup-Thygeson, Anne",
+     "count": "1",
+     "displayValue": "Sverdrup-Thygeson, Anne"
+    }
+   ],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "authors_fullName",
+   "values": [
+    {
+     "value": "Delia Owens",
+     "count": "2",
+     "displayValue": "Delia Owens"
+    },
+    {
+     "value": "Anne Sverdrup-Thygeson",
+     "count": "1",
+     "displayValue": "Anne Sverdrup-Thygeson"
+    },
+    {
+     "value": "Ariel Lawhon",
+     "count": "1",
+     "displayValue": "Ariel Lawhon"
+    },
+    {
+     "value": "Bonnie Jo Campbell",
+     "count": "1",
+     "displayValue": "Bonnie Jo Campbell"
+    },
+    {
+     "value": "Clare Leslie Hall",
+     "count": "1",
+     "displayValue": "Clare Leslie Hall"
+    },
+    {
+     "value": "Emily Schwing",
+     "count": "1",
+     "displayValue": "Emily Schwing"
+    },
+    {
+     "value": "Erica Ferencik",
+     "count": "1",
+     "displayValue": "Erica Ferencik"
+    },
+    {
+     "value": "Jennie Fields",
+     "count": "1",
+     "displayValue": "Jennie Fields"
+    },
+    {
+     "value": "Sunjeev Sahota",
+     "count": "1",
+     "displayValue": "Sunjeev Sahota"
+    }
+   ],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "themaCategories.id",
+   "values": [
+    {
+     "value": "F",
+     "count": "10",
+     "displayValue": "Belletristik und verwandte Gebiete",
+     "values": [
+      {
+       "value": "FB",
+       "count": "8",
+       "displayValue": "Belletristik: allgemein und literarisch, nicht nach Genre",
+       "values": [
+        {
+         "value": "FBA",
+         "count": "7",
+         "displayValue": "Moderne und zeitgenössische Belletristik: allgemein und literarisch"
+        },
+        {
+         "value": "FBC",
+         "count": "1",
+         "displayValue": "Klassische Belletristik: allgemein und literarisch"
+        }
+       ]
+      },
+      {
+       "value": "FX",
+       "count": "6",
+       "displayValue": "Belletristik / Comics / Graphic Novels: erzählerische Themen, Stoffe, Motive",
+       "values": [
+        {
+         "value": "FXD",
+         "count": "4",
+         "displayValue": "Belletristik: Themen, Stoffe, Motive: Liebe und Beziehungen"
+        },
+        {
+         "value": "FXM",
+         "count": "3",
+         "displayValue": "Belletristik: Themen, Stoffe, Motive: Seelenleben"
+        },
+        {
+         "value": "FXB",
+         "count": "1",
+         "displayValue": "Belletristik: Themen, Stoffe, Motive: Heranwachsen"
+        },
+        {
+         "value": "FXE",
+         "count": "1",
+         "displayValue": "Belletristik: Themen, Stoffe, Motive: Umwelt / Natur"
+        },
+        {
+         "value": "FXK",
+         "count": "1",
+         "displayValue": "Belletristik: Themen, Stoffe, Motive: Gesundheit & Krankheit"
+        },
+        {
+         "value": "FXL",
+         "count": "1",
+         "displayValue": "Belletristik: Themen, Stoffe, Motive: Tod, Trauer, Verlust"
+        },
+        {
+         "value": "FXR",
+         "count": "1",
+         "displayValue": "Belletristik: Themen, Stoffe, Motive: Regionalroman"
+        },
+        {
+         "value": "FXS",
+         "count": "1",
+         "displayValue": "Belletristik: Themen, Stoffe, Motive: Soziales / Soziale Probleme"
+        }
+       ]
+      },
+      {
+       "value": "FY",
+       "count": "3",
+       "displayValue": "Belletristik / Comics / Graphic Novels: Besonderheiten",
+       "values": [
+        {
+         "value": "FYT",
+         "count": "3",
+         "displayValue": "Belletristik in Übersetzung"
+        }
+       ]
+      },
+      {
+       "value": "FC",
+       "count": "2",
+       "displayValue": "Biografischer Roman / Autobiografischer Roman"
+      },
+      {
+       "value": "FF",
+       "count": "2",
+       "displayValue": "Kriminalromane und Mystery",
+       "values": [
+        {
+         "value": "FFJ",
+         "count": "1",
+         "displayValue": "Kriminalromane und Mystery: Cosy Mystery"
+        }
+       ]
+      },
+      {
+       "value": "FH",
+       "count": "2",
+       "displayValue": "Thriller / Spannung",
+       "values": [
+        {
+         "value": "FHP",
+         "count": "1",
+         "displayValue": "Politthriller/Justizthriller"
+        }
+       ]
+      },
+      {
+       "value": "FR",
+       "count": "2",
+       "displayValue": "Liebesromane / Romance",
+       "values": [
+        {
+         "value": "FRH",
+         "count": "1",
+         "displayValue": "Historische Liebesromane / Romance"
+        }
+       ]
+      },
+      {
+       "value": "FT",
+       "count": "2",
+       "displayValue": "Generationenromane, Familiensagas"
+      },
+      {
+       "value": "FS",
+       "count": "1",
+       "displayValue": "Familienleben"
+      }
+     ]
+    },
+    {
+     "value": "V",
+     "count": "1",
+     "displayValue": "Gesundheit, Beziehungen und Persönlichkeitsentwicklung",
+     "values": [
+      {
+       "value": "VX",
+       "count": "1",
+       "displayValue": "Körper und Geist",
+       "values": [
+        {
+         "value": "VXW",
+         "count": "1",
+         "displayValue": "Mystik, Magie und alternative spirituelle Praktiken",
+         "values": [
+          {
+           "value": "VXWT",
+           "count": "1",
+           "displayValue": "Hexerei und Wicca"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "type": "HIERARCHY",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "category_THEMA",
+   "values": [
+    {
+     "value": "Moderne und zeitgenössische Belletristik: allgemein und literarisch",
+     "count": "6",
+     "displayValue": "Moderne und zeitgenössische Belletristik: allgemein und literarisch"
+    },
+    {
+     "value": "Belletristik und verwandte Gebiete",
+     "count": "5",
+     "displayValue": "Belletristik und verwandte Gebiete"
+    },
+    {
+     "value": "Belletristik: Themen; Stoffe; Motive: Liebe und Beziehungen",
+     "count": "4",
+     "displayValue": "Belletristik: Themen; Stoffe; Motive: Liebe und Beziehungen"
+    },
+    {
+     "value": "Belletristik: allgemein und literarisch; nicht nach Genre",
+     "count": "4",
+     "displayValue": "Belletristik: allgemein und literarisch; nicht nach Genre"
+    },
+    {
+     "value": "Belletristik in Übersetzung",
+     "count": "3",
+     "displayValue": "Belletristik in Übersetzung"
+    },
+    {
+     "value": "Belletristik: Themen; Stoffe; Motive: Seelenleben",
+     "count": "2",
+     "displayValue": "Belletristik: Themen; Stoffe; Motive: Seelenleben"
+    },
+    {
+     "value": "Biografischer Roman / Autobiografischer Roman",
+     "count": "2",
+     "displayValue": "Biografischer Roman / Autobiografischer Roman"
+    },
+    {
+     "value": "Belletristik: Themen, Stoffe, Motive: Regionalroman",
+     "count": "1",
+     "displayValue": "Belletristik: Themen, Stoffe, Motive: Regionalroman"
+    },
+    {
+     "value": "Belletristik: Themen; Stoffe; Motive: Heranwachsen",
+     "count": "1",
+     "displayValue": "Belletristik: Themen; Stoffe; Motive: Heranwachsen"
+    },
+    {
+     "value": "Belletristik: Themen; Stoffe; Motive: Soziales / Soziale Probleme",
+     "count": "1",
+     "displayValue": "Belletristik: Themen; Stoffe; Motive: Soziales / Soziale Probleme"
+    },
+    {
+     "value": "Belletristik: allgemein und literarisch, nicht nach Genre",
+     "count": "1",
+     "displayValue": "Belletristik: allgemein und literarisch, nicht nach Genre"
+    }
+   ],
+   "type": "TERMS",
+   "sumOtherDocCount": 17,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "assets.scope.value",
+   "values": [],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  }
+ ]
+}

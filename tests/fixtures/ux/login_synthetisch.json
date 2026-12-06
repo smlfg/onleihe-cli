@@ -1,0 +1,18 @@
+{
+ "username": "testausweis",
+ "onleiheId": "6964fc789d468a92eb935aa1",
+ "libraryId": "6964fc789d468a92eb935aa2",
+ "email": null,
+ "accessToken": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDEiLCJvaWQiOiI2OTY0ZmM3ODlkNDY4YTkyZWI5MzVhYTEiLCJsaWQiOiI2OTY0ZmM3ODlkNDY4YTkyZWI5MzVhYTIiLCJ1aWQiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDEiLCJwaWQiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDIiLCJleHAiOjE3OTk5OTk5OTksInRvcyI6dHJ1ZSwicm9sZXMiOlsicGF0cm9uIl19.synthetisch",
+ "refreshToken": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDEiLCJvaWQiOiI2OTY0ZmM3ODlkNDY4YTkyZWI5MzVhYTEiLCJleHAiOjE3OTk5OTk5OTl9.synthetisch",
+ "roles": [
+  "patron"
+ ],
+ "tokenType": "Bearer",
+ "legalDocumentSummary": {
+  "legalDocumentForAcceptance": [],
+  "acceptanceRequired": false
+ },
+ "patronSettings": null,
+ "ereaderCode": null
+}

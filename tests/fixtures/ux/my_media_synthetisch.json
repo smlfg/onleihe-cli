@@ -1,0 +1,220 @@
+{
+ "lends": [
+  {
+   "productId": "67092f9be0c0253d151151e7",
+   "product": {
+    "id": "67092f9be0c0253d151151e7",
+    "mediaType": "E_BOOK",
+    "title": "Der Gesang der Flusskrebse",
+    "subTitle": null,
+    "language": [
+     "ger"
+    ],
+    "languageName": [
+     "Deutsch"
+    ],
+    "authors": [
+     {
+      "firstName": "Delia",
+      "lastName": "Owens",
+      "order": 1
+     }
+    ],
+    "publisher": "Beispielverlag",
+    "publicationDate": "2019-07-21T22:00:00Z",
+    "content": "Synthetische Beschreibung für die UX-Sitzung.",
+    "format": [
+     "E_PUB"
+    ]
+   },
+   "status": {
+    "availabilityInformation": {
+     "unlimited": false,
+     "availability": 0,
+     "isAvailable": false
+    },
+    "activeLends": 0,
+    "activeReservations": 0,
+    "readyReservations": 0,
+    "maxLendingDuration": 1814400.0,
+    "nextAvailabilityDate": "2027-01-15T00:00:00.000Z",
+    "reservable": true,
+    "activeLicenceCount": 1
+   },
+   "userInformation": {
+    "reservation": null,
+    "positionInQueue": null,
+    "lend": {
+     "endDate": "2026-12-20T23:59:59Z"
+    },
+    "lendExtendable": true,
+    "productOnWishlist": false,
+    "productOnWishlistPinned": false,
+    "hasReservation": false,
+    "hasLend": true
+   }
+  }
+ ],
+ "reservations": [
+  {
+   "productId": "695851a7cb34c9d0aa3c0398",
+   "product": {
+    "id": "695851a7cb34c9d0aa3c0398",
+    "mediaType": "E_BOOK",
+    "title": "Moorlande",
+    "subTitle": null,
+    "language": [
+     "ger"
+    ],
+    "languageName": [
+     "Deutsch"
+    ],
+    "authors": [
+     {
+      "firstName": "Autorin",
+      "lastName": "Beispiel",
+      "order": 1
+     }
+    ],
+    "publisher": "Beispielverlag",
+    "publicationDate": "2019-07-21T22:00:00Z",
+    "content": "Synthetische Beschreibung für die UX-Sitzung.",
+    "format": [
+     "E_PUB"
+    ]
+   },
+   "status": {
+    "availabilityInformation": {
+     "unlimited": false,
+     "availability": 0,
+     "isAvailable": false
+    },
+    "activeLends": 0,
+    "activeReservations": 0,
+    "readyReservations": 0,
+    "maxLendingDuration": 1814400.0,
+    "nextAvailabilityDate": "2027-01-15T00:00:00.000Z",
+    "reservable": true,
+    "activeLicenceCount": 1
+   },
+   "userInformation": {
+    "reservation": {
+     "reservationDate": "2026-12-01T10:00:00Z"
+    },
+    "positionInQueue": 2,
+    "lend": null,
+    "lendExtendable": false,
+    "productOnWishlist": false,
+    "productOnWishlistPinned": false,
+    "hasReservation": true,
+    "hasLend": false
+   }
+  }
+ ],
+ "wishlist": [
+  {
+   "productId": "67092702e0c0253d1510a274",
+   "product": {
+    "id": "67092702e0c0253d1510a274",
+    "mediaType": "E_BOOK",
+    "title": "Das Porzellanzimmer",
+    "subTitle": null,
+    "language": [
+     "ger"
+    ],
+    "languageName": [
+     "Deutsch"
+    ],
+    "authors": [
+     {
+      "firstName": "Sunjeev",
+      "lastName": "Sahota",
+      "order": 1
+     }
+    ],
+    "publisher": "Beispielverlag",
+    "publicationDate": "2019-07-21T22:00:00Z",
+    "content": "Synthetische Beschreibung für die UX-Sitzung.",
+    "format": [
+     "E_PUB"
+    ]
+   },
+   "status": {
+    "availabilityInformation": {
+     "unlimited": false,
+     "availability": 0,
+     "isAvailable": false
+    },
+    "activeLends": 0,
+    "activeReservations": 0,
+    "readyReservations": 0,
+    "maxLendingDuration": 1814400.0,
+    "nextAvailabilityDate": "2027-01-15T00:00:00.000Z",
+    "reservable": true,
+    "activeLicenceCount": 1
+   },
+   "userInformation": {
+    "reservation": null,
+    "positionInQueue": null,
+    "lend": null,
+    "lendExtendable": false,
+    "productOnWishlist": true,
+    "productOnWishlistPinned": false,
+    "hasReservation": false,
+    "hasLend": false
+   }
+  },
+  {
+   "productId": "695851a7cb34c9d0aa3c0399",
+   "product": {
+    "id": "695851a7cb34c9d0aa3c0399",
+    "mediaType": "E_BOOK",
+    "title": "Wie Risse in der Erde",
+    "subTitle": null,
+    "language": [
+     "ger"
+    ],
+    "languageName": [
+     "Deutsch"
+    ],
+    "authors": [
+     {
+      "firstName": "Delia",
+      "lastName": "Owens",
+      "order": 1
+     }
+    ],
+    "publisher": "Beispielverlag",
+    "publicationDate": "2019-07-21T22:00:00Z",
+    "content": "Synthetische Beschreibung für die UX-Sitzung.",
+    "format": [
+     "E_PUB"
+    ]
+   },
+   "status": {
+    "availabilityInformation": {
+     "unlimited": false,
+     "availability": 0,
+     "isAvailable": false
+    },
+    "activeLends": 0,
+    "activeReservations": 0,
+    "readyReservations": 0,
+    "maxLendingDuration": 1814400.0,
+    "nextAvailabilityDate": "2027-01-15T00:00:00.000Z",
+    "reservable": true,
+    "activeLicenceCount": 1
+   },
+   "userInformation": {
+    "reservation": null,
+    "positionInQueue": null,
+    "lend": null,
+    "lendExtendable": false,
+    "productOnWishlist": true,
+    "productOnWishlistPinned": false,
+    "hasReservation": false,
+    "hasLend": false
+   }
+  }
+ ]
+}

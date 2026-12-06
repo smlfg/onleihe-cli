@@ -1,0 +1,56 @@
+{
+ "productId": "67092f9be0c0253d151151e7",
+ "product": {
+  "id": "67092f9be0c0253d151151e7",
+  "mediaType": "E_BOOK",
+  "title": "Der Gesang der Flusskrebse",
+  "subTitle": "Roman",
+  "language": [
+   "ger"
+  ],
+  "languageName": [
+   "Deutsch"
+  ],
+  "authors": [
+   {
+    "firstName": "Delia",
+    "lastName": "Owens",
+    "order": 1
+   }
+  ],
+  "publisher": "Carl Hanser Verlag GmbH & Co. KG",
+  "publicationDate": "2019-07-21T22:00:00Z",
+  "content": "\"Ein schmerzlich schönes Debüt, das eine Kriminalgeschichte mit der Erzählung eines Erwachsenwerdens verbindet und die Natur feiert.\" The New York Times\n\nChase Andrews stirbt, und die Bewohner der ruhigen Küstenstadt Barkley Cove sind sich einig: Schuld ist das Marschmädchen. Kya Clark lebt isoliert im Marschland mit seinen Salzwiesen und Sandbänken. Sie kennt jeden Stein und Seevogel, jede Muschel und Pflanze. Als zwei junge Männer auf die wilde Schöne aufmerksam werden, öffnet Kya sich einem neuen Leben – mit dramatischen Folgen. Delia Owens erzählt intensiv und atmosphärisch davon, dass wir für immer die Kinder bleiben, die wir einmal waren. Und den Geheimnissen und der Gewalt der Natur nichts entgegensetzen können.",
+  "format": [
+   "E_PUB"
+  ],
+  "externalId": "5eb5dcd8352df30001c47776",
+  "productIdentifiers": [
+   {
+    "identifierType": "ISBN",
+    "identifier": "9783446265134"
+   }
+  ]
+ },
+ "status": {
+  "availabilityInformation": {
+   "unlimited": false,
+   "availability": 0,
+   "isAvailable": false
+  },
+  "activeLends": 2,
+  "activeReservations": 3,
+  "readyReservations": 0,
+  "maxLendingDuration": 1814400.0,
+  "nextAvailabilityDate": "2027-01-15T00:00:00.000Z",
+  "reservable": true,
+  "activeLicenceCount": 1
+ },
+ "lastInStockDate": "2026-04-04T13:38:52.336Z",
+ "userInformation": null,
+ "productRating": null,
+ "recommendations": null,
+ "job": null,
+ "userAction": [],
+ "banners": []
+}

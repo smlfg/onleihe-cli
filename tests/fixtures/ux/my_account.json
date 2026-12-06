@@ -1,0 +1,43 @@
+{
+ "patronInformation": null,
+ "lend": {
+  "current": 0,
+  "max": 15,
+  "hasRemainingContingent": true
+ },
+ "reservation": {
+  "current": 0,
+  "max": 10,
+  "hasRemainingContingent": true
+ },
+ "ereaderCode": null,
+ "library": {
+  "libraryName": "Stadtbibliothek Heilbronn",
+  "libraryLogo": null
+ },
+ "onleihe": {
+  "onleiheName": "Verbund Heilbronn-Franken",
+  "languages": [
+   {
+    "name": "Deutsch",
+    "code": "de_DE",
+    "active": true
+   },
+   {
+    "name": "Englisch",
+    "code": "en_GB",
+    "active": true
+   }
+  ]
+ },
+ "lendRestrictions": {
+  "E_BOOK": 1814400.0,
+  "E_AUDIO": 1814400.0,
+  "E_MUSIC": 604800.0,
+  "E_LEARNING": 15811200.0,
+  "E_MAGAZINE": 86400.0,
+  "E_PAPER": 14400.0,
+  "E_VIDEO": 604800.0,
+  "BUNDLE": 1209600.0
+ }
+}

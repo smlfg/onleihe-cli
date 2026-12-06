@@ -1,0 +1,114 @@
+{
+ "page": 1,
+ "size": 5,
+ "totalItems": 0,
+ "totalPages": 1,
+ "content": [],
+ "facets": [
+  {
+   "facetField": "publisher.name",
+   "values": [],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "mediaType",
+   "values": [],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "themaCategories.idNormalized",
+   "values": [],
+   "type": "HIERARCHY",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "rating.value",
+   "values": [],
+   "type": "HISTOGRAM",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "licence.isAvailable",
+   "values": [],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "SINGLE"
+  },
+  {
+   "facetField": "licence.isReservable",
+   "values": [],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "SINGLE"
+  },
+  {
+   "facetField": "inventoryDate",
+   "values": [],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "category_DVB",
+   "values": [],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "language",
+   "values": [],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "licence.isUnlimited",
+   "values": [],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "SINGLE"
+  },
+  {
+   "facetField": "authors_fullNameInv",
+   "values": [],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "authors_fullName",
+   "values": [],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "themaCategories.id",
+   "values": [],
+   "type": "HIERARCHY",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "category_THEMA",
+   "values": [],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  },
+  {
+   "facetField": "assets.scope.value",
+   "values": [],
+   "type": "TERMS",
+   "sumOtherDocCount": 0,
+   "selectionType": "MULTI_OR"
+  }
+ ]
+}
