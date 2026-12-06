@@ -22,7 +22,6 @@ Der Login fragt Verbund, Bibliothek, Ausweisnummer und Passwort interaktiv. Das 
 
 ```ux-session
 $ pipx install git+https://github.com/smlfg/onleihe-cli
-< onleihe
 $ onleihe login
 < Verbund (Name, z. B. heilbronnfranken):
 > heilbronnfranken
