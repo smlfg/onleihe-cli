@@ -130,7 +130,7 @@ TT.MM.JJJJ)`. Fehlercode `already-lent` → „Bereits ausgeliehen“.
 ### `onleihe watch add NR|ID`, `onleihe watch list`, `onleihe watch remove NR|ID`, `onleihe watch`
 
 - `watch add NR|ID`: beobachtet ein Medium (Titel/ID aus letzter Suche oder
-  direkt). Speichert lokal in `state.json`.
+  direkt). Speichert lokal in `state.json`; erneutes Hinzufügen ist idempotent.
 - `watch list`: listet beobachtete Medien.
 - `watch remove NR|ID`: entfernt eine Beobachtung; idempotent.
 - `watch`: prüft alle Beobachtungen und meldet `jetzt verfügbar: <Titel>`. Ohne
