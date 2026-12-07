@@ -1,0 +1,26 @@
+{
+ "page": 2,
+ "size": 3,
+ "totalItems": 5,
+ "totalPages": 2,
+ "content": [
+  {
+   "id": "lib-mannheim-zweig",
+   "onleiheId": "333333333333333333333333",
+   "name": "Stadtbücherei Mannheim",
+   "city": "Mannheim",
+   "postalCode": "68161",
+   "street": "Kaiserring",
+   "houseNumber": "7"
+  },
+  {
+   "id": "lib-apenrade-zweig",
+   "onleiheId": "222222222222222222222222",
+   "name": "Bücherei Apenrade",
+   "city": "Aabenraa",
+   "postalCode": "DK-6200",
+   "street": "Hafenstraße",
+   "houseNumber": "4"
+  }
+ ]
+}
