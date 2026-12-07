@@ -14,29 +14,34 @@ vormerken oder ausleihen und eine Watch auf frei werdende Titel setzen.
 pipx install git+https://github.com/smlfg/onleihe-cli
 onleihe login
 onleihe konto
-onleihe verbund heilbronnfranken
+onleihe verbund Heilbronn
 onleihe suche "Gesang der Flusskrebse" --typ ebook
 onleihe zeige 1
 onleihe vormerken 1
 ```
 
-`onleihe login` fragt Verbund, Bibliothek, Ausweisnummer und Passwort
+`onleihe login` fragt Verbund oder Stadt, Bibliothek, Ausweisnummer und Passwort
 interaktiv; das Passwort wird verdeckt gelesen und nicht gespeichert.
-`onleihe verbund heilbronnfranken` wählt den Verbund und fragt nach der
-Bibliothek. `suche`, `zeige` und `verbuende` funktionieren ohne Login über einen
-Gast-Token. `konto`, `vormerken` und `ausleihen` brauchen eine Anmeldung.
+`onleihe verbund Heilbronn` wählt den Verbund und fragt bei mehreren Treffern
+nach der Bibliothek. Der technische Slug `heilbronnfranken` funktioniert weiter
+als Alternative. `suche`, `zeige` und `verbuende` funktionieren ohne Login über
+einen Gast-Token. `konto`, `vormerken` und `ausleihen` brauchen eine Anmeldung.
 
 ## Befehle
 
 ### Verbünde und Bibliotheken
 
 ```bash
-onleihe verbuende heilbronnfranken
+onleihe verbuende Heilbronn
+onleihe verbund Heilbronn --bibliothek "Stadtbibliothek Heilbronn"
 onleihe verbund heilbronnfranken --bibliothek "Stadtbibliothek Heilbronn"
 ```
 
-`verbuende NAME` listet Verbund und Bibliotheken. `verbund NAME` setzt den
-Standard; ohne `--bibliothek` fragt es im Terminal nach der Bibliothek.
+`verbuende NAME` listet Verbund und Bibliotheken. `NAME` darf ein Namensteil des
+Verbunds, der Stadt oder der Bibliothek sein. `verbund NAME` setzt den Standard;
+bei mehreren Treffern wählt `--bibliothek` die Bibliothek, im Terminal erscheint
+sonst eine nummerierte Auswahl. Der technische Verbund-Slug
+`heilbronnfranken` bleibt als Alternative nutzbar.
 
 ### Suchen und filtern
 

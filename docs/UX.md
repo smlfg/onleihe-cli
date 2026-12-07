@@ -18,13 +18,13 @@ Diese UX-Spec beschreibt die Onleihe 3.0 als Terminal-Werkzeug `onleihe`. Alle B
 
 ### Installation und Login
 
-Der Login fragt Verbund, Bibliothek, Ausweisnummer und Passwort interaktiv. Das Passwort wird verdeckt eingegeben und nicht gespeichert. Tokens und Zugang landen in `~/.config/onleihe-cli/config` (Ordner 0700, Datei 0600). Als Login-Beweis wird nach dem Login das Konto geladen. Die Antworten `login_synthetisch.json`, `my_media_synthetisch.json` und die Kontozeile sind synthetisch, weil für dieses Tool kein echtes Bibliothekskonto freigegeben wurde; sie sind an ihren Dateinamen erkennbar.
+Der Login fragt Verbund oder Stadt, Bibliothek, Ausweisnummer und Passwort interaktiv. Das Passwort wird verdeckt eingegeben und nicht gespeichert. Tokens und Zugang landen in `~/.config/onleihe-cli/config` (Ordner 0700, Datei 0600). Als Login-Beweis wird nach dem Login das Konto geladen. Die Antworten `login_synthetisch.json`, `my_media_synthetisch.json` und die Kontozeile sind synthetisch, weil für dieses Tool kein echtes Bibliothekskonto freigegeben wurde; sie sind an ihren Dateinamen erkennbar.
 
 ```ux-session
 $ pipx install git+https://github.com/smlfg/onleihe-cli
 $ onleihe login
-< Verbund (Name, z. B. heilbronnfranken):
-> heilbronnfranken
+< Verbund oder Stadt (z. B. Heilbronn):
+> Heilbronn
 < Bibliothek (Name oder Nummer):
 > Stadtbibliothek Heilbronn
 < Ausweisnummer:
@@ -46,13 +46,11 @@ $ onleihe konto
 
 ### Verbund wählen, nach Namen suchen und Medium anzeigen
 
-Der Verbund wird per Namensteil gewählt, die Bibliothek per Name. Der Suchbegriff ist positional, der Medientyp ein Filter. Die Nummern der Treffer gelten für `onleihe zeige` und `onleihe vormerken`. Die Trefferliste stammt aus einer echten Suche mit Gast-Token gegen die Onleihe-API (8 eBook-Treffer, erster Treffer nicht verfügbar).
+Der Verbund oder die Stadt wird per Namensteil gewählt, die Bibliothek per Name. Der Suchbegriff ist positional, der Medientyp ein Filter. Die Nummern der Treffer gelten für `onleihe zeige` und `onleihe vormerken`. Die Trefferliste stammt aus einer echten Suche mit Gast-Token gegen die Onleihe-API (8 eBook-Treffer, erster Treffer nicht verfügbar).
 
 ```ux-session
-$ onleihe verbund heilbronnfranken
-< Bibliothek (Name oder Nummer):
-> Stadtbibliothek Heilbronn
-< Standard: Stadtbibliothek Heilbronn – Verbund Heilbronn
+$ onleihe verbund Heilbronn
+< Standard: Stadtbibliothek Heilbronn
 $ onleihe suche "Gesang der Flusskrebse" --typ ebook
 < 1) Der Gesang der Flusskrebse – Delia Owens (eBook, 2019) – nicht verfügbar, Wartezeit ca. 40 Tage
 < 2) Wie Risse in der Erde – Clare Leslie Hall (eBook, 2026) – nicht verfügbar
@@ -72,8 +70,8 @@ Die schreibende Aktion braucht ein angemeldetes Konto. Die Sitzung meldet sich d
 
 ```ux-session
 $ onleihe login
-< Verbund (Name, z. B. heilbronnfranken):
-> heilbronnfranken
+< Verbund oder Stadt (z. B. Heilbronn):
+> Heilbronn
 < Bibliothek (Name oder Nummer):
 > Stadtbibliothek Heilbronn
 < Ausweisnummer:
@@ -100,6 +98,8 @@ Der Login ist ein POST, löst aber keine Ausleihe oder Vormerkung aus und gehör
 ```ux-routes
 [{"method":"GET","path":"/management/v1/auth/domains","query_contains":"host=heilbronnfranken.onleihe.de","response":"tests/fixtures/ux/domains_heilbronnfranken.json","status":200,"content_type":"application/json; charset=utf-8"},
  {"method":"GET","path":"/user-application/v2/auth/libraries","query_contains":"onleiheIds=6964fc789d468a92eb935aa1","response":"tests/fixtures/ux/bibliotheken_heilbronnfranken.json","status":200,"content_type":"application/json; charset=utf-8"},
+ {"method":"GET","path":"/user-application/v2/auth/libraries","query_contains":"page=1","response":"tests/fixtures/ux/libraries_seite1.json","status":200,"content_type":"application/json; charset=utf-8"},
+ {"method":"GET","path":"/user-application/v2/auth/libraries","query_contains":"page=2","response":"tests/fixtures/ux/libraries_seite2.json","status":200,"content_type":"application/json; charset=utf-8"},
  {"method":"GET","path":"/user-application/v1/auth/libraries/6964fc789d468a92eb935aa2/login-method","response":"tests/fixtures/ux/login_methode_upa.json","status":200,"content_type":"application/json; charset=utf-8"},
  {"method":"POST","path":"/user-application/v1/auth/login","response":"tests/fixtures/ux/login_synthetisch.json","status":200,"content_type":"application/json; charset=utf-8"},
  {"method":"GET","path":"/ui/v2/pages/library/6964fc789d468a92eb935aa2/my-account","response":"tests/fixtures/ux/my_account.json","status":200,"content_type":"application/json; charset=utf-8"},
@@ -121,6 +121,7 @@ Die Vormerkung ist ein einziger POST nach der Bestätigung. Der Pfad und der Bod
 
 - `GET https://api.onleihe.de/management/v1/auth/domains?host=heilbronnfranken.onleihe.de` liefert den Verbund mit Onleihe-ID `6964fc789d468a92eb935aa1`.
 - `GET https://api.onleihe.de/user-application/v2/auth/libraries?onleiheIds=…&page=1&size=100` liefert alle 45 Bibliotheken des Verbunds; die Suche nach `Heilbronn` findet `Stadtbibliothek Heilbronn`.
+- Ohne `onleiheIds` liefert `GET https://api.onleihe.de/user-application/v2/auth/libraries?page=N&size=100` alle Bibliotheken seitenweise (`totalPages`, live 25 Seiten mit 2493 Einträgen). Wenn der Host-Lookup 404 oder leer ist, sucht die CLI dort per Teiltreffer in Name, Ort und Postleitzahl und cached die Liste 24 Stunden in `~/.cache/onleihe-cli/libraries.json`.
 - Gast-Token: `POST /user-application/v1/auth/login` mit `onleiheId` und `libraryId` (ohne Benutzername/Passwort) liefert ein Token für den Katalog.
 - Suche: `POST /ui/v1/onleihe/<onleiheId>/search?libraryId=<libraryId>` mit `query`, `from`, `size`, `userLanguage` und optional `postFilters` (z. B. `mediaType` = `E_BOOK`) sowie `sort`. Nur `searchTerm` im Body wird ignoriert und liefert 0 Treffer; das echte Body-Schema steht im Bundle.
 - „Gesang der Flusskrebse“ ergibt 10 Treffer (8 davon eBooks mit Filter). Seite 2 wurde live mit `from=3` und `size=3` mitgeschnitten (`suche_gesang_seite2.json`); eine erfundene Folgeseite gibt es nicht.
