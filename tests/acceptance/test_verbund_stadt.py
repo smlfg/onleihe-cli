@@ -91,7 +91,30 @@ def test_verbund_unbekannt_nennt_verbuende_mit_stadt(workdir):
         result = run_cli(workdir, server, ["verbund", "xqzzv"])
         assert result.returncode == 1, result.combined
         assert "nicht gefunden" in result.combined.lower()
-        assert "onleihe verbuende xqzzv" in result.combined
+        assert "onleihe verbuende STADT (z. B. Heilbronn)" in result.combined
+
+
+def test_fallback_laesst_leeren_verbundnamen_weg(workdir):
+    with FakeServer(_fallback_spec(), REPO) as server:
+        result = run_cli(workdir, server, ["verbund", "Heilbronn"])
+        assert result.returncode == 0, result.combined
+        standard = parse_json_stdout(result)["standard"]
+        assert standard["bibliothek"] == "Stadtbibliothek Heilbronn"
+        assert standard["ort"] == "Heilbronn"
+        assert "verbund" not in standard, standard
+
+        listing = run_cli(workdir, server, ["verbuende", "Heilbronn"])
+        assert listing.returncode == 0, listing.combined
+        bundles = parse_json_stdout(listing)["verbuende"]
+        assert bundles and all("name" not in bundle for bundle in bundles), bundles
+
+        tty_listing = run_cli(
+            workdir, server, ["verbuende", "Heilbronn"], tty=True
+        )
+        assert tty_listing.returncode == 0, tty_listing.combined
+        assert "unbekannt" not in tty_listing.combined.lower()
+        assert "Stadtbibliothek Heilbronn" in tty_listing.combined
+        assert "Heilbronn" in tty_listing.combined
 
 
 def test_slug_heilbronnfranken_geht_weiter_wie_bisher(workdir):

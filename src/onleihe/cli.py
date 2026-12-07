@@ -345,7 +345,7 @@ def _resolve_domains_by_library(api: Api, name: str) -> list[dict[str, Any]]:
     if not order:
         raise NotFoundError(
             f"Verbund {name!r} nicht gefunden.",
-            f"onleihe verbuende {name.strip()}",
+            "onleihe verbuende STADT (z. B. Heilbronn)",
         )
     return [
         {
@@ -689,16 +689,16 @@ def _save_standard(
     name = str(library.get("name") or "")
     verbund_name = str(domain.get("onleiheName") or "")
     host = domain.get("host") or None
-    data = {
-        "standard": {
-            "bibliothek": name,
-            "ort": str(library.get("city") or ""),
-            "verbund": verbund_name,
-            "onleihe_id": oid,
-            "library_id": lid,
-            "host": host,
-        }
+    standard: dict[str, Any] = {
+        "bibliothek": name,
+        "ort": str(library.get("city") or ""),
+        "onleihe_id": oid,
+        "library_id": lid,
+        "host": host,
     }
+    if verbund_name:
+        standard["verbund"] = verbund_name
+    data = {"standard": standard}
     line = f"Standard: {name} – {verbund_name}" if verbund_name else f"Standard: {name}"
     return _finish(data, line, as_json)
 
@@ -723,27 +723,27 @@ def _cmd_verbuende(args: argparse.Namespace, as_json: bool) -> int:
         else:
             libraries = _fetch_libraries(api, oid)
         host = domain.get("host") or None
-        bundles.append(
-            {
-                "name": str(domain.get("onleiheName") or ""),
-                "host": host,
-                "onleihe_id": oid,
-                "bibliotheken": [
-                    {
-                        "id": str(library.get("id") or ""),
-                        "name": str(library.get("name") or ""),
-                        "ort": str(library.get("city") or ""),
-                    }
-                    for library in libraries
-                ],
-            }
-        )
-        header = (
-            f'Verbund: {domain.get("onleiheName") or "unbekannt"} ({oid})'
-        )
-        if host:
-            header += f" – {host}"
-        lines.append(header)
+        bundle: dict[str, Any] = {
+            "host": host,
+            "onleihe_id": oid,
+            "bibliotheken": [
+                {
+                    "id": str(library.get("id") or ""),
+                    "name": str(library.get("name") or ""),
+                    "ort": str(library.get("city") or ""),
+                }
+                for library in libraries
+            ],
+        }
+        verbund_name = str(domain.get("onleiheName") or "")
+        if verbund_name:
+            bundle["name"] = verbund_name
+        bundles.append(bundle)
+        if verbund_name:
+            header = f"Verbund: {verbund_name} ({oid})"
+            if host:
+                header += f" – {host}"
+            lines.append(header)
         lines.append(f"Bibliotheken ({len(libraries)}):")
         lines.extend("  " + line for line in _library_lines(libraries))
     return _finish({"verbuende": bundles}, lines, as_json)
@@ -947,11 +947,13 @@ def _cmd_login(args: argparse.Namespace, as_json: bool) -> int:
     )
     save_config(config)
     library_name = str(library.get("name") or "")
-    out = {
+    out: dict[str, Any] = {
         "login": str(config.get("username") or username),
         "bibliothek": library_name,
-        "verbund": str(domain.get("onleiheName") or ""),
     }
+    verbund_name = str(domain.get("onleiheName") or "")
+    if verbund_name:
+        out["verbund"] = verbund_name
     return _finish(
         out,
         f'Login erfolgreich: {out["login"]} ({library_name})',
