@@ -93,6 +93,14 @@ def save_state(data: dict[str, Any]) -> None:
     _save(state_path(), data)
 
 
+def load_cache(name: str) -> dict[str, Any]:
+    return _load(cache_dir() / name)
+
+
+def save_cache(name: str, data: dict[str, Any]) -> None:
+    _save(cache_dir() / name, data)
+
+
 def clear_auth(config: dict[str, Any]) -> dict[str, Any]:
     for key in (
         "access_token",

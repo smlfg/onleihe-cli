@@ -7,6 +7,8 @@ import getpass
 import json
 import os
 import sys
+import time
+import unicodedata
 from typing import Any, Callable
 from urllib.parse import urlsplit
 
@@ -38,8 +40,10 @@ from .storage import (
     clear_auth,
     config_path,
     ensure_private_dir,
+    load_cache,
     load_config,
     load_state,
+    save_cache,
     save_config,
     save_state,
 )
@@ -107,14 +111,16 @@ def build_parser() -> argparse.ArgumentParser:
     verbuende = subparsers.add_parser(
         "verbuende", help="Verbünde und Bibliotheken anzeigen"
     )
-    verbuende.add_argument("name", nargs="?", help="Namensteil oder Host des Verbunds")
+    verbuende.add_argument(
+        "name", nargs="?", help="Name von Verbund, Stadt oder Bibliothek"
+    )
     _add_json(verbuende)
     verbuende.set_defaults(handler=_cmd_verbuende)
 
     verbund = subparsers.add_parser(
         "verbund", help="Standard-Verbund und Standard-Bibliothek wählen"
     )
-    verbund.add_argument("name", help="Namensteil oder Host des Verbunds")
+    verbund.add_argument("name", help="Name von Verbund, Stadt oder Bibliothek")
     verbund.add_argument(
         "--bibliothek", dest="bibliothek", help="Bibliothek per Name oder Nummer"
     )
@@ -189,7 +195,7 @@ def build_parser() -> argparse.ArgumentParser:
     watch_remove.set_defaults(handler=_cmd_watch_remove)
 
     login = subparsers.add_parser("login", help="Anmelden")
-    login.add_argument("--verbund", help="Verbund per Namensteil oder Host")
+    login.add_argument("--verbund", help="Verbund oder Stadt per Namensteil")
     login.add_argument("--bibliothek", dest="bibliothek", help="Bibliothek per Name")
     _add_json(login)
     login.set_defaults(handler=_cmd_login)
@@ -290,6 +296,13 @@ def _parse_domains(data: Any) -> list[dict[str, Any]]:
 
 
 def _resolve_domains(api: Api, name: str) -> list[dict[str, Any]]:
+    domains = _resolve_domains_by_host(api, name)
+    if domains:
+        return domains
+    return _resolve_domains_by_library(api, name)
+
+
+def _resolve_domains_by_host(api: Api, name: str) -> list[dict[str, Any]]:
     raw = name.strip()
     if "://" in raw:
         parsed = urlsplit(raw)
@@ -303,22 +316,166 @@ def _resolve_domains(api: Api, name: str) -> list[dict[str, Any]]:
         "GET", "/management/v1/auth/domains", query={"host": host}
     )
     if response.status == 404:
-        raise NotFoundError(
-            f"Verbund {name!r} nicht gefunden.",
-            "onleihe verbuende NAME",
-        )
+        return []
     if response.status != 200:
         raise SourceError(
             f"Verbundsuche fehlgeschlagen (HTTP {response.status}).",
             "onleihe verbuende NAME erneut versuchen.",
         )
-    domains = _parse_domains(response.json())
-    if not domains:
+    return _parse_domains(response.json())
+
+
+def _resolve_domains_by_library(api: Api, name: str) -> list[dict[str, Any]]:
+    wanted = _fold_variants(name)
+    libraries = [
+        library
+        for library in _all_libraries(api)
+        if _library_matches(library, wanted)
+    ]
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    order: list[str] = []
+    for library in libraries:
+        oid = str(library.get("onleiheId") or "").strip()
+        if not oid:
+            continue
+        if oid not in grouped:
+            grouped[oid] = []
+            order.append(oid)
+        grouped[oid].append(library)
+    if not order:
         raise NotFoundError(
             f"Verbund {name!r} nicht gefunden.",
-            "onleihe verbuende NAME",
+            f"onleihe verbuende {name.strip()}",
         )
-    return domains
+    return [
+        {
+            "onleiheId": oid,
+            "onleiheName": "",
+            "host": None,
+            "libraries": grouped[oid],
+            "source": "library",
+        }
+        for oid in order
+    ]
+
+
+LIBRARY_CACHE = "libraries.json"
+LIBRARY_CACHE_TTL = 24 * 60 * 60
+
+
+def _cache_is_fresh(cached: dict[str, Any], base_url: str) -> bool:
+    cached_base = cached.get("base_url")
+    if cached_base and str(cached_base) != base_url:
+        return False
+    try:
+        fetched_at = float(cached.get("fetched_at") or 0)
+    except (TypeError, ValueError):
+        return False
+    return fetched_at > 0 and time.time() - fetched_at < LIBRARY_CACHE_TTL
+
+
+def _all_libraries(api: Api) -> list[dict[str, Any]]:
+    cached = load_cache(LIBRARY_CACHE)
+    values = cached.get("libraries")
+    if _cache_is_fresh(cached, api.base_url) and isinstance(values, list):
+        return [item for item in values if isinstance(item, dict)]
+
+    libraries: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    page = 1
+    total_pages = 1
+    while page <= total_pages:
+        response = api.request(
+            "GET",
+            "/user-application/v2/auth/libraries",
+            query={"page": page, "size": 100},
+        )
+        if response.status != 200:
+            raise SourceError(
+                f"Bibliotheksliste nicht abrufbar (HTTP {response.status}).",
+                "onleihe verbuende NAME erneut versuchen.",
+            )
+        data = response.json()
+        if isinstance(data, dict):
+            content = data.get("content") or []
+            try:
+                total_pages = max(1, int(data.get("totalPages") or 1))
+            except (TypeError, ValueError):
+                total_pages = 1
+        elif isinstance(data, list):
+            content = data
+            total_pages = 1
+        else:
+            content = []
+            total_pages = 1
+        for item in content:
+            if not isinstance(item, dict):
+                continue
+            key = str(item.get("id") or "")
+            if not key:
+                key = (
+                    f'{item.get("onleiheId", "")}:'
+                    f'{item.get("name", "")}:{item.get("postalCode", "")}'
+                )
+            if key in seen:
+                continue
+            seen.add(key)
+            libraries.append(item)
+        if page >= total_pages or not content:
+            break
+        page += 1
+    save_cache(
+        LIBRARY_CACHE,
+        {
+            "fetched_at": int(time.time()),
+            "base_url": api.base_url,
+            "libraries": libraries,
+        },
+    )
+    return libraries
+
+
+def _fold_variants(value: Any) -> tuple[str, ...]:
+    text = str(value or "").strip().casefold()
+    if not text:
+        return ()
+    text = text.replace("ß", "ss")
+    expanded = text.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
+    expanded_plain = "".join(
+        char
+        for char in unicodedata.normalize("NFKD", expanded)
+        if not unicodedata.combining(char)
+    )
+    plain = "".join(
+        char
+        for char in unicodedata.normalize("NFKD", text)
+        if not unicodedata.combining(char)
+    )
+    return tuple(
+        dict.fromkeys(item for item in (expanded, expanded_plain, plain) if item)
+    )
+
+
+def _term_matches(value: Any, wanted: tuple[str, ...]) -> bool:
+    if not wanted:
+        return False
+    return any(
+        term in variant
+        for variant in _fold_variants(value)
+        for term in wanted
+    )
+
+
+def _library_matches(
+    library: dict[str, Any], wanted: tuple[str, ...]
+) -> bool:
+    fields = [
+        library.get("name"),
+        library.get("city"),
+        library.get("postalCode"),
+        f'{library.get("name", "")} – {library.get("city", "")}',
+    ]
+    return any(_term_matches(field, wanted) for field in fields)
 
 
 def _fetch_libraries(api: Api, oid: str) -> list[dict[str, Any]]:
@@ -423,65 +580,94 @@ def _choose_library(
     )
 
 
-def _cmd_verbuende(args: argparse.Namespace, as_json: bool) -> int:
-    config = load_config()
-    name = args.name or config.get("host") or config.get("verbund")
-    if not name:
-        raise UsageError(
-            "Kein Verbund angegeben und kein Standard gespeichert.",
-            "onleihe verbuende NAME",
-        )
-    api = _api()
-    domains = _resolve_domains(api, str(name))
-    bundles: list[dict[str, Any]] = []
-    lines: list[str] = []
+def _fallback_candidates(
+    domains: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    candidates: list[dict[str, Any]] = []
     for domain in domains:
-        oid = str(domain.get("onleiheId"))
-        libraries = _fetch_libraries(api, oid)
-        bundles.append(
-            {
-                "name": str(domain.get("onleiheName") or ""),
-                "host": str(domain.get("host") or ""),
-                "onleihe_id": oid,
-                "bibliotheken": [
-                    {
-                        "id": str(library.get("id") or ""),
-                        "name": str(library.get("name") or ""),
-                        "ort": str(library.get("city") or ""),
-                    }
-                    for library in libraries
-                ],
-            }
-        )
+        libraries = domain.get("libraries") or []
+        if not isinstance(libraries, list):
+            continue
+        for library in libraries:
+            if isinstance(library, dict):
+                candidates.append({"domain": domain, "library": library})
+    return candidates
+
+
+def _candidate_lines(candidates: list[dict[str, Any]]) -> list[str]:
+    lines = []
+    for number, candidate in enumerate(candidates, start=1):
+        library = candidate["library"]
+        domain = candidate["domain"]
         lines.append(
-            f'Verbund: {domain.get("onleiheName", "")} '
-            f'({oid}) – {domain.get("host", "")}'
+            f'{number}) {library.get("name", "")} – '
+            f'{library.get("city", "")} ({domain.get("onleiheId", "")})'
         )
-        lines.append(f"Bibliotheken ({len(libraries)}):")
-        lines.extend("  " + line for line in _library_lines(libraries))
-    return _finish({"verbuende": bundles}, lines, as_json)
+    return lines
 
 
-def _cmd_verbund(args: argparse.Namespace, as_json: bool) -> int:
-    api = _api()
-    domains = _resolve_domains(api, args.name)
-    if len(domains) > 1:
-        host = args.name.strip().lower()
-        exact = [
-            domain
-            for domain in domains
-            if str(domain.get("host", "")).lower().startswith(host)
-        ]
-        domain = exact[0] if exact else domains[0]
-    else:
-        domain = domains[0]
-    oid = str(domain.get("onleiheId"))
-    libraries = _fetch_libraries(api, oid)
-    library = _choose_library(
-        libraries,
-        args.bibliothek,
-        prompt="Bibliothek (Name oder Nummer): ",
+def _candidate_for_library(
+    candidates: list[dict[str, Any]], library: dict[str, Any]
+) -> dict[str, Any]:
+    for candidate in candidates:
+        if candidate["library"] is library:
+            return candidate
+    wanted = str(library.get("id") or "")
+    for candidate in candidates:
+        if str(candidate["library"].get("id") or "") == wanted:
+            return candidate
+    return candidates[0]
+
+
+def _choose_candidate(
+    candidates: list[dict[str, Any]],
+    choice: str | None,
+    *,
+    name: str,
+) -> dict[str, Any]:
+    libraries = [candidate["library"] for candidate in candidates]
+    if choice is not None:
+        library, matches = _find_libraries(libraries, choice)
+        if library is not None:
+            return _candidate_for_library(candidates, library)
+        if matches:
+            if _interactive():
+                sys.stderr.write("\n".join(_candidate_lines(candidates)) + "\n")
+                sys.stderr.flush()
+                answer = _ask("Auswahl (Nummer): ")
+                selected, _ = _find_libraries(matches, answer)
+                if selected is not None:
+                    return _candidate_for_library(candidates, selected)
+            preview = ", ".join(str(item.get("name")) for item in matches)
+            raise UsageError(
+                f"Bibliothek {choice!r} ist nicht eindeutig. Kandidaten: {preview}",
+                f"onleihe verbund {name} --bibliothek NAME",
+            )
+        raise UsageError(
+            f"Bibliothek {choice!r} nicht gefunden.",
+            f"onleihe verbuende {name} zeigt alle Bibliotheken.",
+        )
+    if len(candidates) == 1:
+        return candidates[0]
+    if _interactive():
+        sys.stderr.write("\n".join(_candidate_lines(candidates)) + "\n")
+        sys.stderr.flush()
+        answer = _ask("Auswahl (Nummer): ")
+        selected, _ = _find_libraries(libraries, answer)
+        if selected is not None:
+            return _candidate_for_library(candidates, selected)
+        raise UsageError("Ungültige Auswahl.", "Auswahl als Nummer eingeben.")
+    raise UsageError(
+        "Bibliothek nicht gewählt. Kandidaten:\n"
+        + "\n".join(_candidate_lines(candidates)),
+        f"onleihe verbund {name} --bibliothek NAME",
     )
+
+
+def _save_standard(
+    domain: dict[str, Any], library: dict[str, Any], as_json: bool
+) -> int:
+    oid = str(domain.get("onleiheId") or "")
     lid = str(library.get("id") or "")
     if not lid:
         raise SourceError(
@@ -502,6 +688,7 @@ def _cmd_verbund(args: argparse.Namespace, as_json: bool) -> int:
     save_config(config)
     name = str(library.get("name") or "")
     verbund_name = str(domain.get("onleiheName") or "")
+    host = domain.get("host") or None
     data = {
         "standard": {
             "bibliothek": name,
@@ -509,12 +696,88 @@ def _cmd_verbund(args: argparse.Namespace, as_json: bool) -> int:
             "verbund": verbund_name,
             "onleihe_id": oid,
             "library_id": lid,
-            "host": str(domain.get("host") or ""),
+            "host": host,
         }
     }
-    return _finish(
-        data, f"Standard: {name} – {verbund_name}", as_json
+    line = f"Standard: {name} – {verbund_name}" if verbund_name else f"Standard: {name}"
+    return _finish(data, line, as_json)
+
+
+def _cmd_verbuende(args: argparse.Namespace, as_json: bool) -> int:
+    config = load_config()
+    name = args.name or config.get("host") or config.get("verbund")
+    if not name:
+        raise UsageError(
+            "Kein Verbund angegeben und kein Standard gespeichert.",
+            "onleihe verbuende NAME",
+        )
+    api = _api()
+    domains = _resolve_domains(api, str(name))
+    bundles: list[dict[str, Any]] = []
+    lines: list[str] = []
+    for domain in domains:
+        oid = str(domain.get("onleiheId"))
+        matched = domain.get("libraries")
+        if isinstance(matched, list):
+            libraries = [item for item in matched if isinstance(item, dict)]
+        else:
+            libraries = _fetch_libraries(api, oid)
+        host = domain.get("host") or None
+        bundles.append(
+            {
+                "name": str(domain.get("onleiheName") or ""),
+                "host": host,
+                "onleihe_id": oid,
+                "bibliotheken": [
+                    {
+                        "id": str(library.get("id") or ""),
+                        "name": str(library.get("name") or ""),
+                        "ort": str(library.get("city") or ""),
+                    }
+                    for library in libraries
+                ],
+            }
+        )
+        header = (
+            f'Verbund: {domain.get("onleiheName") or "unbekannt"} ({oid})'
+        )
+        if host:
+            header += f" – {host}"
+        lines.append(header)
+        lines.append(f"Bibliotheken ({len(libraries)}):")
+        lines.extend("  " + line for line in _library_lines(libraries))
+    return _finish({"verbuende": bundles}, lines, as_json)
+
+
+def _cmd_verbund(args: argparse.Namespace, as_json: bool) -> int:
+    api = _api()
+    domains = _resolve_domains(api, args.name)
+    if any(domain.get("source") == "library" for domain in domains):
+        candidates = _fallback_candidates(domains)
+        candidate = _choose_candidate(
+            candidates, args.bibliothek, name=args.name
+        )
+        return _save_standard(
+            candidate["domain"], candidate["library"], as_json
+        )
+    if len(domains) > 1:
+        host = args.name.strip().lower()
+        exact = [
+            domain
+            for domain in domains
+            if str(domain.get("host", "")).lower().startswith(host)
+        ]
+        domain = exact[0] if exact else domains[0]
+    else:
+        domain = domains[0]
+    oid = str(domain.get("onleiheId"))
+    libraries = _fetch_libraries(api, oid)
+    library = _choose_library(
+        libraries,
+        args.bibliothek,
+        prompt="Bibliothek (Name oder Nummer): ",
     )
+    return _save_standard(domain, library, as_json)
 
 
 def _login_request(
@@ -609,7 +872,9 @@ def _cmd_login(args: argparse.Namespace, as_json: bool) -> int:
     config = load_config()
     verbund_name = args.verbund
     if not verbund_name and _interactive():
-        verbund_name = _ask("Verbund (Name, z. B. heilbronnfranken): ")
+        verbund_name = _ask(
+            "Verbund oder Stadt (z. B. Heilbronn): "
+        )
     if not verbund_name:
         verbund_name = config.get("host") or config.get("verbund")
     if not verbund_name:
@@ -618,7 +883,18 @@ def _cmd_login(args: argparse.Namespace, as_json: bool) -> int:
             "onleihe login --verbund NAME --bibliothek NAME",
         )
     domains = _resolve_domains(api, str(verbund_name))
-    domain = domains[0]
+    if (
+        any(domain.get("source") == "library" for domain in domains)
+        and len(domains) > 1
+    ):
+        candidate = _choose_candidate(
+            _fallback_candidates(domains),
+            args.bibliothek,
+            name=str(verbund_name),
+        )
+        domain = candidate["domain"]
+    else:
+        domain = domains[0]
     oid = str(domain.get("onleiheId"))
     libraries = _fetch_libraries(api, oid)
     library_choice = args.bibliothek
