@@ -5,7 +5,7 @@
  "totalPages": 2,
  "content": [
   {
-   "id": "lib-heilbronn",
+   "id": "6964fc789d468a92eb935aa2",
    "onleiheId": "6964fc789d468a92eb935aa1",
    "name": "Stadtbibliothek Heilbronn",
    "city": "Heilbronn",
@@ -14,8 +14,8 @@
    "houseNumber": "1"
   },
   {
-   "id": "lib-mannheim",
-   "onleiheId": "111111111111111111111111",
+   "id": "6964fc789d468a92eb935bb2",
+   "onleiheId": "6964fc789d468a92eb935bb1",
    "name": "Stadtbibliothek Mannheim",
    "city": "Mannheim",
    "postalCode": "68159",
@@ -23,8 +23,8 @@
    "houseNumber": "4"
   },
   {
-   "id": "lib-apenrade",
-   "onleiheId": "222222222222222222222222",
+   "id": "6964fc789d468a92eb935cc2",
+   "onleiheId": "6964fc789d468a92eb935cc1",
    "name": "Zentralbücherei Apenrade",
    "city": "Aabenraa",
    "postalCode": "DK-6200",
