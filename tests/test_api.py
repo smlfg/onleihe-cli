@@ -36,6 +36,11 @@ from onleihe.api import (
 FIXTURES = Path(__file__).parent / "fixtures" / "ux"
 
 
+@pytest.fixture(autouse=True)
+def _deterministic_today(monkeypatch):
+    monkeypatch.setenv("ONLEIHE_HEUTE", "2026-12-06")
+
+
 def fixture_json(name: str) -> dict:
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
