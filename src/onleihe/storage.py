@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -80,6 +81,21 @@ def load_config() -> dict[str, Any]:
 
 def save_config(data: dict[str, Any]) -> None:
     _save(config_path(), data)
+
+
+@contextmanager
+def config_lock():
+    path = ensure_private_dir(config_dir()) / ".config.lock"
+    with path.open("a+b") as lock:
+        if os.name == "nt":
+            import msvcrt
+
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
 
 
 def load_state() -> dict[str, Any]:

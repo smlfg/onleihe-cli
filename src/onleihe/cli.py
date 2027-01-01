@@ -9,6 +9,7 @@ import os
 import sys
 import time
 import unicodedata
+from functools import partial
 from typing import Any, Callable
 from urllib.parse import urlsplit
 
@@ -38,6 +39,7 @@ from .api import (
 )
 from .storage import (
     clear_auth,
+    config_lock,
     config_path,
     ensure_private_dir,
     load_cache,
@@ -153,6 +155,26 @@ def build_parser() -> argparse.ArgumentParser:
     _add_json(konto)
     konto.set_defaults(handler=_cmd_konto)
 
+    merke = subparsers.add_parser("merke", help="Onleihe-Merkzettel verwalten")
+    _add_json(merke)
+    merke_sub = merke.add_subparsers(dest="merke_action", required=True, parser_class=Parser)
+
+    merke_add = merke_sub.add_parser("add", help="Medium auf den Merkzettel setzen")
+    merke_add.add_argument("ziel", help="Nummer der letzten Suche, Produkt-ID oder Titel")
+    merke_add.add_argument("--confirm", action="store_true", help="Bestätigung für Agenten")
+    _add_json(merke_add)
+    merke_add.set_defaults(handler=_make_write_handler("merke add"))
+
+    merke_list = merke_sub.add_parser("list", help="Merkzettel anzeigen")
+    _add_json(merke_list)
+    merke_list.set_defaults(handler=_cmd_merke_list)
+
+    merke_remove = merke_sub.add_parser("remove", help="Medium vom Merkzettel entfernen")
+    merke_remove.add_argument("ziel", help="Nummer aus merke list, Produkt-ID oder Titel")
+    merke_remove.add_argument("--confirm", action="store_true", help="Bestätigung für Agenten")
+    _add_json(merke_remove)
+    merke_remove.set_defaults(handler=_make_write_handler("merke remove"))
+
     vormerken = subparsers.add_parser("vormerken", help="Medium vormerken")
     vormerken.add_argument(
         "ziel", help="Nummer aus der letzten Suche, Produkt-ID oder Titel"
@@ -195,6 +217,9 @@ def build_parser() -> argparse.ArgumentParser:
     watch_remove.set_defaults(handler=_cmd_watch_remove)
 
     login = subparsers.add_parser("login", help="Anmelden")
+    login.add_argument(
+        "aktion", nargs="?", choices=("refresh",), help="Gespeicherte Anmeldung erneuern"
+    )
     login.add_argument("--verbund", help="Verbund oder Stadt per Namensteil")
     login.add_argument("--bibliothek", dest="bibliothek", help="Bibliothek per Name")
     _add_json(login)
@@ -280,8 +305,8 @@ def _token_context(config: dict[str, Any]) -> tuple[str, str, str, str]:
     oid, lid = _context(config)
     token = str(config.get("access_token") or "")
     claims = decode_jwt(token)
-    uid = str(config.get("uid") or claims.get("uid") or claims.get("sub") or "")
-    pid = str(config.get("pid") or claims.get("pid") or "")
+    uid = str(claims.get("uid") or config.get("uid") or claims.get("sub") or "")
+    pid = str(claims.get("pid") or config.get("pid") or "")
     return oid, lid, uid, pid
 
 
@@ -674,18 +699,19 @@ def _save_standard(
             "Die Bibliothek hat keine ID.",
             "onleihe verbuende NAME erneut ausführen.",
         )
-    config = load_config()
-    config.update(
-        {
-            "verbund": str(domain.get("onleiheName") or ""),
-            "host": str(domain.get("host") or ""),
-            "onleihe_id": oid,
-            "library_id": lid,
-            "library_name": str(library.get("name") or ""),
-            "library_city": str(library.get("city") or ""),
-        }
-    )
-    save_config(config)
+    with config_lock():
+        config = load_config()
+        config.update(
+            {
+                "verbund": str(domain.get("onleiheName") or ""),
+                "host": str(domain.get("host") or ""),
+                "onleihe_id": oid,
+                "library_id": lid,
+                "library_name": str(library.get("name") or ""),
+                "library_city": str(library.get("city") or ""),
+            }
+        )
+        save_config(config)
     name = str(library.get("name") or "")
     verbund_name = str(domain.get("onleiheName") or "")
     host = domain.get("host") or None
@@ -822,12 +848,91 @@ def _guest_token(api: Api, oid: str, lid: str) -> str:
     return str(data["accessToken"])
 
 
-def _fetch_my_account(api: Api, lid: str, token: str) -> dict[str, Any]:
-    response = api.request(
-        "GET", f"/ui/v2/pages/library/{lid}/my-account", token=token
-    )
+def _token_expired(token: str) -> bool:
+    expires = decode_jwt(token).get("exp")
+    return isinstance(expires, (int, float)) and expires <= time.time()
+
+
+def _refresh_session(api: Api, config: dict[str, Any]) -> str:
+    with config_lock():
+        current = load_config()
+        if (
+            not current.get("access_token")
+            or current.get("username") != config.get("username")
+            or _token_context(current) != _token_context(config)
+        ):
+            raise AuthError("Die Anmeldung wurde zwischenzeitlich geändert.")
+        token = str(current["access_token"])
+        if token == config["access_token"] or _token_expired(token):
+            if not current.get("refresh_token"):
+                raise AuthError("Login abgelaufen.")
+            refresh = api.request(
+                "POST",
+                "/user-application/v1/auth/refresh",
+                body={"token": current["refresh_token"]},
+            )
+            if refresh.status in {400, 401, 403}:
+                raise AuthError("Login abgelaufen.")
+            if refresh.status != 200:
+                raise SourceError(
+                    f"Die Anmeldung konnte nicht erneuert werden (HTTP {refresh.status}).",
+                    "Später erneut versuchen.",
+                )
+            data = refresh.json()
+            token = data.get("token") if isinstance(data, dict) else None
+            if not isinstance(token, str) or not token.strip():
+                raise SourceError(
+                    "Die Erneuerung der Anmeldung lieferte kein gültiges Zugriffstoken.",
+                    "onleihe login erneut ausführen.",
+                )
+            current["access_token"] = token
+            save_config(current)
+        config["access_token"] = token
+    return token
+
+
+def _access_denied(response: Response) -> bool:
+    if response.status == 403:
+        return True
+    if response.status != 401 or not response.is_json:
+        return False
+    try:
+        data = response.json()
+    except SourceError:
+        return False
+    return isinstance(data, dict) and data.get("messageId") == "forbidden"
+
+
+def _session_error(response: Response) -> AuthError:
+    if _access_denied(response):
+        return AuthError("Zugriff verweigert.", "Bibliothekskonto und Berechtigungen prüfen.")
+    return AuthError("Login abgelaufen.")
+
+
+def _session_request(
+    api: Api, config: dict[str, Any], method: str, path: str, **kwargs: Any
+) -> Response:
+    token = str(config["access_token"])
+    can_refresh = bool(config.get("refresh_token"))
+    renewed = can_refresh and _token_expired(token)
+    if renewed:
+        token = _refresh_session(api, config)
+    response = api.request(method, path, token=token, **kwargs)
+    if (
+        response.status == 401
+        and can_refresh
+        and not renewed
+        and not _access_denied(response)
+    ):
+        token = _refresh_session(api, config)
+        response = api.request(method, path, token=token, **kwargs)
+    return response
+
+
+def _fetch_my_account(request: Callable[..., Response], lid: str) -> dict[str, Any]:
+    response = request("GET", f"/ui/v2/pages/library/{lid}/my-account")
     if response.status in {401, 403}:
-        raise AuthError("Login abgelaufen.", "onleihe login")
+        raise _session_error(response)
     if response.status != 200:
         raise SourceError(
             f"Das Konto ist nicht abrufbar (HTTP {response.status}).",
@@ -843,16 +948,15 @@ def _fetch_my_account(api: Api, lid: str, token: str) -> dict[str, Any]:
 
 
 def _fetch_my_media(
-    api: Api, oid: str, lid: str, uid: str, token: str
+    request: Callable[..., Response], oid: str, lid: str, uid: str, pid: str
 ) -> dict[str, Any]:
-    response = api.request(
+    response = request(
         "GET",
         "/ui/v2/pages/my-media",
-        query={"userId": uid, "onleiheId": oid, "libraryId": lid},
-        token=token,
+        query={"userId": uid, "onleiheId": oid, "libraryId": lid, "profileId": pid},
     )
     if response.status in {401, 403}:
-        raise AuthError("Login abgelaufen.", "onleihe login")
+        raise _session_error(response)
     if response.status != 200:
         raise SourceError(
             f"Das Medienkonto ist nicht abrufbar (HTTP {response.status}).",
@@ -870,13 +974,24 @@ def _fetch_my_media(
 def _cmd_login(args: argparse.Namespace, as_json: bool) -> int:
     api = _api()
     config = load_config()
+    if args.aktion == "refresh":
+        if args.verbund or args.bibliothek:
+            raise UsageError(
+                "login refresh verwendet die gespeicherte Bibliothek.", "onleihe login refresh"
+            )
+        if not (config.get("access_token") and config.get("username") and config.get("refresh_token")):
+            raise AuthError("Keine erneuerbare Anmeldung gespeichert.")
+        _refresh_session(api, config)
+        return _finish({"status": "erneuert"}, "Anmeldung erneuert.", as_json)
+
+    verbund_default = config.get("host") or config.get("verbund") or ""
     verbund_name = args.verbund
     if not verbund_name and _interactive():
-        verbund_name = _ask(
-            "Verbund oder Stadt (z. B. Heilbronn): "
-        )
-    if not verbund_name:
-        verbund_name = config.get("host") or config.get("verbund")
+        prompt = "Verbund oder Stadt (z. B. Heilbronn)"
+        if verbund_default:
+            prompt += f" [{verbund_default}]"
+        verbund_name = _ask(prompt + ": ").strip()
+    verbund_name = verbund_name or verbund_default
     if not verbund_name:
         raise UsageError(
             "Verbund fehlt.",
@@ -897,14 +1012,18 @@ def _cmd_login(args: argparse.Namespace, as_json: bool) -> int:
         domain = domains[0]
     oid = str(domain.get("onleiheId"))
     libraries = _fetch_libraries(api, oid)
+    library_default = None
+    if oid == config.get("onleihe_id"):
+        library_default = config.get("library_id") or config.get("library_name")
     library_choice = args.bibliothek
     if not library_choice and _interactive():
-        library_choice = _ask("Bibliothek (Name oder Nummer): ")
-    if not library_choice:
-        library_choice = config.get("library_name")
+        prompt = "Bibliothek (Name oder Nummer)"
+        if library_default:
+            prompt += f' [{config.get("library_name") or library_default}]'
+        library_choice = _ask(prompt + ": ").strip()
     library = _choose_library(
         libraries,
-        library_choice,
+        library_choice or library_default,
         prompt="Bibliothek (Name oder Nummer): ",
     )
     lid = str(library.get("id") or "")
@@ -916,7 +1035,16 @@ def _cmd_login(args: argparse.Namespace, as_json: bool) -> int:
                 "Ausweisnummer fehlt.",
                 "ONLEIHE_USER setzen oder onleihe login im Terminal ausführen.",
             )
-        username = _ask("Ausweisnummer: ")
+        previous = decode_jwt(config.get("access_token"))
+        same_library = (
+            oid == (previous.get("oid") or config.get("onleihe_id"))
+            and lid == (previous.get("lid") or config.get("library_id"))
+        )
+        if same_library and config.get("username"):
+            username = _ask("Ausweisnummer (Enter für gespeicherte Nummer): ").strip()
+            username = username or str(config["username"])
+        else:
+            username = _ask("Ausweisnummer: ")
     password = os.environ.get("ONLEIHE_PASSWORD")
     if password is None:
         if not _interactive():
@@ -928,7 +1056,7 @@ def _cmd_login(args: argparse.Namespace, as_json: bool) -> int:
 
     data = _login_request(api, oid, lid, username, password)
     token = str(data["accessToken"])
-    _fetch_my_account(api, lid, token)
+    _fetch_my_account(partial(api.request, token=token), lid)
     claims = decode_jwt(token)
     config.update(
         {
@@ -941,11 +1069,12 @@ def _cmd_login(args: argparse.Namespace, as_json: bool) -> int:
             "access_token": token,
             "refresh_token": str(data.get("refreshToken") or ""),
             "username": str(data.get("username") or username),
-            "uid": str(config.get("uid") or claims.get("uid") or claims.get("sub") or ""),
-            "pid": str(config.get("pid") or claims.get("pid") or ""),
+            "uid": str(claims.get("uid") or claims.get("sub") or ""),
+            "pid": str(claims.get("pid") or ""),
         }
     )
-    save_config(config)
+    with config_lock():
+        save_config(config)
     library_name = str(library.get("name") or "")
     out: dict[str, Any] = {
         "login": str(config.get("username") or username),
@@ -962,15 +1091,15 @@ def _cmd_login(args: argparse.Namespace, as_json: bool) -> int:
 
 
 def _cmd_logout(args: argparse.Namespace, as_json: bool) -> int:
-    config = load_config()
-    config = clear_auth(config)
-    if config:
-        save_config(config)
-    else:
-        try:
-            config_path().unlink()
-        except OSError:
-            pass
+    with config_lock():
+        config = clear_auth(load_config())
+        if config:
+            save_config(config)
+        else:
+            try:
+                config_path().unlink()
+            except FileNotFoundError:
+                pass
     return _finish({"status": "abgemeldet"}, "Abgemeldet.", as_json)
 
 
@@ -1353,15 +1482,70 @@ def _media_items(media: dict[str, Any], key: str) -> list[dict[str, Any]]:
     return [item for item in values if isinstance(item, dict)]
 
 
+def _wishlist_entries(media: dict[str, Any]) -> list[dict[str, Any]]:
+    wishlist = []
+    for item in _media_items(media, "wishlist"):
+        product = item.get("product") or {}
+        wishlist.append(
+            {
+                "id": str(item.get("productId") or product.get("id") or ""),
+                "titel": str(product.get("title") or ""),
+                "autor": author_name(product),
+                "typ": media_name(product.get("mediaType")),
+            }
+        )
+    return wishlist
+
+
+def _wishlist_target(media: dict[str, Any], value: str) -> dict[str, Any]:
+    wishlist = _wishlist_entries(media)
+    key = value.strip().casefold()
+    if key.isdecimal() and len(key) < 24:
+        index = int(key) - 1
+        matches = wishlist[index : index + 1] if index >= 0 else []
+    else:
+        field = "id" if _is_product_id(key) else "titel"
+        matches = [
+            item for item in wishlist
+            if key and key == item[field].casefold()
+        ]
+    if len(matches) > 1:
+        raise UsageError(
+            "Mehrere Einträge passen zu diesem Ziel.",
+            "Merkzettelnummer aus onleihe merke list verwenden.",
+        )
+    if not matches or not matches[0]["id"]:
+        raise NotFoundError(
+            "Kein passender Eintrag auf dem Merkzettel.", "onleihe merke list"
+        )
+    return matches[0]
+
+
+def _cmd_merke_list(args: argparse.Namespace, as_json: bool) -> int:
+    config = load_config()
+    if not config.get("access_token") or not config.get("username"):
+        raise AuthError("Login fehlt – onleihe login.", "onleihe login")
+    oid, lid, uid, pid = _token_context(config)
+    if not (uid and pid):
+        raise AuthError("Der Anmeldung fehlt die Benutzer- oder Profil-ID.")
+    request = partial(_session_request, _api(), config)
+    media = _fetch_my_media(request, oid, lid, uid, pid)
+    wishlist = _wishlist_entries(media)
+    lines = [
+        f'{number}) {item["titel"] or item["id"]}'
+        for number, item in enumerate(wishlist, start=1)
+    ]
+    return _finish({"merkzettel": wishlist}, lines or "Merkzettel ist leer.", as_json)
+
+
 def _cmd_konto(args: argparse.Namespace, as_json: bool) -> int:
     config = load_config()
     if not config.get("access_token") or not config.get("username"):
         raise AuthError("Login fehlt – onleihe login.", "onleihe login")
-    api = _api()
-    oid, lid, uid, _pid = _token_context(config)
-    token = str(config.get("access_token"))
-    account = _fetch_my_account(api, lid, token)
-    media = _fetch_my_media(api, oid, lid, uid, token)
+    request = partial(_session_request, _api(), config)
+    oid, lid, uid, pid = _token_context(config)
+    account = _fetch_my_account(request, lid)
+    media = _fetch_my_media(request, oid, lid, uid, pid)
 
     lends = []
     for item in _media_items(media, "lends"):
@@ -1390,17 +1574,7 @@ def _cmd_konto(args: argparse.Namespace, as_json: bool) -> int:
                 "position": user.get("positionInQueue"),
             }
         )
-    wishlist = []
-    for item in _media_items(media, "wishlist"):
-        product = item.get("product") or {}
-        wishlist.append(
-            {
-                "id": str(item.get("productId") or product.get("id") or ""),
-                "titel": str(product.get("title") or ""),
-                "autor": author_name(product),
-                "typ": media_name(product.get("mediaType")),
-            }
-        )
+    wishlist = _wishlist_entries(media)
     library = (account.get("library") or {}).get("libraryName") or config.get(
         "library_name", ""
     )
@@ -1447,7 +1621,7 @@ def _write_error(response: Response) -> OnleiheError:
         exit_code = 4 if message_id == "not-logged-in" else 1
         return OnleiheError(known[0], exit_code, known[1])
     if response.status in {401, 403}:
-        return AuthError("Login abgelaufen.", "onleihe login")
+        return _session_error(response)
     if response.status >= 500:
         return SourceError(
             f"Die Onleihe ist nicht erreichbar (HTTP {response.status}).",
@@ -1466,14 +1640,13 @@ def _write_error(response: Response) -> OnleiheError:
 
 
 def _post_reservation(
-    api: Api, oid: str, lid: str, uid: str, pid: str, product_id: str, token: str
+    request: Callable[..., Response], oid: str, lid: str, uid: str, pid: str, product_id: str
 ) -> dict[str, Any]:
-    response = api.request(
+    response = request(
         "POST",
         f"/ui/v2/onleihe/{oid}/library/{lid}/user/{uid}/profiles/"
         f"{pid}/products/{product_id}/reservations",
         body={"automaticAcceptance": True},
-        token=token,
     )
     if response.status not in {200, 201, 202}:
         raise _write_error(response)
@@ -1489,13 +1662,12 @@ def _post_reservation(
 
 
 def _post_lend(
-    api: Api, oid: str, lid: str, uid: str, pid: str, product_id: str, token: str
+    request: Callable[..., Response], oid: str, lid: str, uid: str, pid: str, product_id: str
 ) -> dict[str, Any]:
-    response = api.request(
+    response = request(
         "POST",
         f"/ui/v2/onleihe/{oid}/library/{lid}/users/{uid}/profiles/{pid}/lends",
         body={"productId": product_id},
-        token=token,
     )
     if response.status not in {200, 201, 202}:
         raise _write_error(response)
@@ -1527,9 +1699,17 @@ def _cmd_write(
     if not config.get("access_token") or not config.get("username"):
         raise AuthError("Login fehlt – onleihe login.", "onleihe login")
     api = _api()
-    target = _resolve_target(
-        api, config, args.ziel, need_detail=True, action=action
-    )
+    request = partial(_session_request, api, config)
+    oid, lid, uid, pid = _token_context(config)
+    if action in {"merke add", "merke remove"} and not (uid and pid):
+        raise AuthError("Der Anmeldung fehlt die Benutzer- oder Profil-ID.")
+    if action == "merke remove":
+        media = _fetch_my_media(request, oid, lid, uid, pid)
+        target = _wishlist_target(media, args.ziel)
+    else:
+        target = _resolve_target(
+            api, config, args.ziel, need_detail=True, action=action
+        )
     summary = (
         f'{target.get("titel")} – {target.get("autor") or "unbekannt"} '
         f'({target.get("typ") or "Medium"})'
@@ -1556,11 +1736,12 @@ def _cmd_write(
             return 2
         sys.stderr.write(preview_line + "\n")
         sys.stderr.flush()
-        question = (
-            "Vormerkung verbindlich? [j/N] "
-            if action == "vormerken"
-            else "Ausleihe verbindlich? [j/N] "
-        )
+        question = {
+            "merke add": "Auf den Merkzettel setzen? [j/N] ",
+            "merke remove": "Vom Merkzettel entfernen? [j/N] ",
+            "vormerken": "Vormerkung verbindlich? [j/N] ",
+            "ausleihen": "Ausleihe verbindlich? [j/N] ",
+        }[action]
         answer = _ask(question)
         if answer.strip().lower() not in {"j", "ja"}:
             if as_json:
@@ -1569,11 +1750,26 @@ def _cmd_write(
                 print("Abgebrochen, nichts gesendet.", file=sys.stderr)
             return 0
 
-    oid, lid, uid, pid = _token_context(config)
-    token = str(config.get("access_token"))
     product_id = str(target["id"])
+    if action in {"merke add", "merke remove"}:
+        path = f"/user-application/v1/users/{uid}/wishlists/default/items"
+        if action == "merke remove":
+            response = request("DELETE", f"{path}/{product_id}")
+            message = f'Vom Merkzettel entfernt: {target["titel"]}'
+        else:
+            response = request(
+                "POST",
+                path,
+                body={"profileId": pid, "productId": product_id, "isPinned": False},
+            )
+            message = f'Auf dem Merkzettel: {target["titel"]}'
+        if not 200 <= response.status < 300:
+            raise _write_error(response)
+        data = {**_preview(target, action), "status": "bestaetigt"}
+        return _finish(data, message, as_json)
+
     if action == "vormerken":
-        result = _post_reservation(api, oid, lid, uid, pid, product_id, token)
+        result = _post_reservation(request, oid, lid, uid, pid, product_id)
         position = result.get("positionInQueue") or result.get("position")
         suffix = f" (Position {position})" if position is not None else ""
         message = f'Vormerkung bestätigt: {target.get("titel")}{suffix}'
@@ -1585,7 +1781,7 @@ def _cmd_write(
             "position": position,
         }
     else:
-        result = _post_lend(api, oid, lid, uid, pid, product_id, token)
+        result = _post_lend(request, oid, lid, uid, pid, product_id)
         end_date = (
             result.get("endDate")
             or (result.get("lend") or {}).get("endDate")

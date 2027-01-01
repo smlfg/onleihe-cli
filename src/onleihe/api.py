@@ -1,8 +1,9 @@
 """HTTP-Client und Parser für die öffentliche Onleihe-3.0-Web-API.
 
-Nur lesende Katalog- und Kontoabfragen sowie die im Interface beschriebenen
-Vormerk-/Ausleih-POSTs. Keine Downloads, keine DRM-Aufrufe. Die Basis-URL ist
-über ``ONLEIHE_API_BASE_URL`` überschreibbar.
+Lesende Katalog- und Kontoabfragen sowie die im Interface beschriebenen
+Schreibzugriffe für Merkzettel, Vormerkungen und Ausleihen. Keine Downloads,
+keine DRM-Aufrufe.
+Die Basis-URL ist über ``ONLEIHE_API_BASE_URL`` überschreibbar.
 """
 
 from __future__ import annotations

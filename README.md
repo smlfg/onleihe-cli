@@ -21,11 +21,20 @@ onleihe vormerken 1
 ```
 
 `onleihe login` fragt Verbund oder Stadt, Bibliothek, Ausweisnummer und Passwort
-interaktiv; das Passwort wird verdeckt gelesen und nicht gespeichert.
+interaktiv. Gespeicherte Angaben lassen sich mit Enter übernehmen. Das Passwort
+wird verdeckt gelesen und nicht gespeichert.
 `onleihe verbund Heilbronn` wählt den Verbund und fragt bei mehreren Treffern
 nach der Bibliothek. Der technische Slug `heilbronnfranken` funktioniert weiter
 als Alternative. `suche`, `zeige` und `verbuende` funktionieren ohne Login über
-einen Gast-Token. `konto`, `vormerken` und `ausleihen` brauchen eine Anmeldung.
+einen Gast-Token. `konto`, `merke`, `vormerken` und `ausleihen` brauchen eine
+Anmeldung.
+
+Die CLI erneuert ein abgelaufenes Zugriffstoken mit dem gespeicherten
+Refresh-Token vor dem Aufruf. Meldet die Onleihe erst beim Aufruf HTTP 401,
+versucht die CLI die Erneuerung und wiederholt den Aufruf höchstens einmal.
+Bei einer Berechtigungsablehnung zeigt sie stattdessen einen Zugriffsfehler.
+Mit `onleihe login refresh` kannst du die Erneuerung manuell auslösen.
+Fehlt das Refresh-Token oder wird es abgelehnt, ist `onleihe login` erneut nötig.
 
 ## Befehle
 
@@ -81,9 +90,12 @@ onleihe konto
 Zeigt Ausleihen mit Rückgabedatum, Vormerkungen mit Position und den Merkzettel.
 Ohne Login endet der Befehl mit Exit 4 und dem Hinweis `onleihe login`.
 
-### Vormerken, ausleihen, Watch
+### Merkzettel, vormerken, ausleihen, Watch
 
 ```bash
+onleihe merke add 1
+onleihe merke list
+onleihe merke remove 1
 onleihe vormerken 1
 onleihe ausleihen 1
 onleihe watch add 1
@@ -92,10 +104,13 @@ onleihe watch remove 1
 onleihe watch
 ```
 
-`vormerken` und `ausleihen` zeigen zuerst Titel, Autor und Medientyp und fragen
-im Terminal `… verbindlich? [j/N]`. Default ist Nein; erst nach `j` werden alle
-Formularschritte gesendet. `--confirm` ist nur für Agenten gedacht. `watch`
-meldet `jetzt verfügbar: <Titel>` für beobachtete Medien.
+`merke add` nimmt eine Nummer aus der letzten Suche oder eine Produkt-ID.
+`merke list` zeigt den Onleihe-Merkzettel. `merke remove` nimmt eine Nummer
+aus `merke list` oder eine Produkt-ID. Beim Hinzufügen, Entfernen, Vormerken
+und Ausleihen zeigt die CLI Titel, Autor und Medientyp und fragt im Terminal
+`[j/N]`. Die Vorgabe ist Nein.
+`--confirm` ersetzt die interaktive Bestätigung. `watch` meldet
+`jetzt verfügbar: <Titel>` für beobachtete Medien.
 
 ### Zugang
 
@@ -140,7 +155,7 @@ onleihe suche "Gesang der Flusskrebse" --typ ebook --json
 | `1` | Nicht gefunden oder fachlicher Fehler (404, 410, 3xx, 200 ohne Daten) |
 | `2` | Usage/Config: fehlender Verbund, ungültiger Filterwert, fehlende Bestätigung |
 | `3` | Netz-/Quellfehler: HTTP 5xx, 401 nach Token-Erneuerung, Quellhinweis |
-| `4` | Login nötig oder Login abgelaufen |
+| `4` | Login fehlt, ist abgelaufen oder der Kontozugriff wurde verweigert |
 
 Jeder Fehler nennt den nächsten Schritt. Es gibt keine Tracebacks, auch nicht
 bei Strg+C oder EOF.
