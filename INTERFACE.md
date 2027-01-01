@@ -104,6 +104,26 @@ und den Merkzettel.
   `Ausgeliehen (n/max):`, `Vorgemerkt (n/max):`, `Merkzettel (n):`.
 - Datum als `TT.MM.JJJJ`.
 
+### `onleihe merke add NR|ID|TITEL [--confirm]`
+
+Setzt ein Medium auf den Onleihe-Merkzettel, den `onleihe konto` anzeigt.
+Erfordert einen Login und nutzt dieselbe Titelauswahl wie `vormerken`.
+Im Terminal bestätigt `j` die Frage `Auf den Merkzettel setzen? [j/N]`.
+Ohne TTY erfordert die Aktion `--confirm`. Fehlt die Bestätigung, zeigt die
+CLI eine Vorschau und beendet sich mit Exit 2.
+
+### `onleihe merke list`
+
+Listet die Einträge des Onleihe-Merkzettels nummeriert. Erfordert einen Login.
+Die JSON-Ausgabe enthält die Einträge unter `merkzettel`.
+
+### `onleihe merke remove NR|ID|TITEL [--confirm]`
+
+Entfernt einen Eintrag vom Onleihe-Merkzettel. `NR` ist die Nummer in
+`onleihe merke list`. Alternativ sind Produkt-ID und vollständiger Titel
+eines Merkzettel-Eintrags erlaubt. Login, Vorschau und Bestätigung funktionieren
+wie bei `merke add`.
+
 ### `onleihe vormerken NR|TITEL [--confirm]`
 
 Merkt ein Medium verbindlich vor. Ohne TTY und ohne `--confirm` wird nur eine

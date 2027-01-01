@@ -153,6 +153,26 @@ def build_parser() -> argparse.ArgumentParser:
     _add_json(konto)
     konto.set_defaults(handler=_cmd_konto)
 
+    merke = subparsers.add_parser("merke", help="Onleihe-Merkzettel verwalten")
+    _add_json(merke)
+    merke_sub = merke.add_subparsers(dest="merke_action", required=True, parser_class=Parser)
+
+    merke_add = merke_sub.add_parser("add", help="Medium auf den Merkzettel setzen")
+    merke_add.add_argument("ziel", help="Nummer der letzten Suche, Produkt-ID oder Titel")
+    merke_add.add_argument("--confirm", action="store_true", help="Bestätigung für Agenten")
+    _add_json(merke_add)
+    merke_add.set_defaults(handler=_make_write_handler("merke add"))
+
+    merke_list = merke_sub.add_parser("list", help="Merkzettel anzeigen")
+    _add_json(merke_list)
+    merke_list.set_defaults(handler=_cmd_merke_list)
+
+    merke_remove = merke_sub.add_parser("remove", help="Medium vom Merkzettel entfernen")
+    merke_remove.add_argument("ziel", help="Nummer aus merke list, Produkt-ID oder Titel")
+    merke_remove.add_argument("--confirm", action="store_true", help="Bestätigung für Agenten")
+    _add_json(merke_remove)
+    merke_remove.set_defaults(handler=_make_write_handler("merke remove"))
+
     vormerken = subparsers.add_parser("vormerken", help="Medium vormerken")
     vormerken.add_argument(
         "ziel", help="Nummer aus der letzten Suche, Produkt-ID oder Titel"
@@ -843,12 +863,12 @@ def _fetch_my_account(api: Api, lid: str, token: str) -> dict[str, Any]:
 
 
 def _fetch_my_media(
-    api: Api, oid: str, lid: str, uid: str, token: str
+    api: Api, oid: str, lid: str, uid: str, pid: str, token: str
 ) -> dict[str, Any]:
     response = api.request(
         "GET",
         "/ui/v2/pages/my-media",
-        query={"userId": uid, "onleiheId": oid, "libraryId": lid},
+        query={"userId": uid, "onleiheId": oid, "libraryId": lid, "profileId": pid},
         token=token,
     )
     if response.status in {401, 403}:
@@ -1353,15 +1373,70 @@ def _media_items(media: dict[str, Any], key: str) -> list[dict[str, Any]]:
     return [item for item in values if isinstance(item, dict)]
 
 
+def _wishlist_entries(media: dict[str, Any]) -> list[dict[str, Any]]:
+    wishlist = []
+    for item in _media_items(media, "wishlist"):
+        product = item.get("product") or {}
+        wishlist.append(
+            {
+                "id": str(item.get("productId") or product.get("id") or ""),
+                "titel": str(product.get("title") or ""),
+                "autor": author_name(product),
+                "typ": media_name(product.get("mediaType")),
+            }
+        )
+    return wishlist
+
+
+def _wishlist_target(media: dict[str, Any], value: str) -> dict[str, Any]:
+    wishlist = _wishlist_entries(media)
+    key = value.strip().casefold()
+    if key.isdecimal() and len(key) < 24:
+        index = int(key) - 1
+        matches = wishlist[index : index + 1] if index >= 0 else []
+    else:
+        field = "id" if _is_product_id(key) else "titel"
+        matches = [
+            item for item in wishlist
+            if key and key == item[field].casefold()
+        ]
+    if len(matches) > 1:
+        raise UsageError(
+            "Mehrere Einträge passen zu diesem Ziel.",
+            "Merkzettelnummer aus onleihe merke list verwenden.",
+        )
+    if not matches or not matches[0]["id"]:
+        raise NotFoundError(
+            "Kein passender Eintrag auf dem Merkzettel.", "onleihe merke list"
+        )
+    return matches[0]
+
+
+def _cmd_merke_list(args: argparse.Namespace, as_json: bool) -> int:
+    config = load_config()
+    if not config.get("access_token") or not config.get("username"):
+        raise AuthError("Login fehlt – onleihe login.", "onleihe login")
+    oid, lid, uid, pid = _token_context(config)
+    if not (uid and pid):
+        raise AuthError("Der Anmeldung fehlt die Benutzer- oder Profil-ID.")
+    media = _fetch_my_media(_api(), oid, lid, uid, pid, str(config["access_token"]))
+    wishlist = _wishlist_entries(media)
+    lines = [
+        f'{number}) {item["titel"] or item["id"]}'
+        for number, item in enumerate(wishlist, start=1)
+    ]
+    return _finish({"merkzettel": wishlist}, lines or "Merkzettel ist leer.", as_json)
+
+
 def _cmd_konto(args: argparse.Namespace, as_json: bool) -> int:
     config = load_config()
     if not config.get("access_token") or not config.get("username"):
         raise AuthError("Login fehlt – onleihe login.", "onleihe login")
     api = _api()
-    oid, lid, uid, _pid = _token_context(config)
+    oid, lid, uid, pid = _token_context(config)
     token = str(config.get("access_token"))
     account = _fetch_my_account(api, lid, token)
-    media = _fetch_my_media(api, oid, lid, uid, token)
+    media = _fetch_my_media(api, oid, lid, uid, pid, token)
 
     lends = []
     for item in _media_items(media, "lends"):
@@ -1390,17 +1465,7 @@ def _cmd_konto(args: argparse.Namespace, as_json: bool) -> int:
                 "position": user.get("positionInQueue"),
             }
         )
-    wishlist = []
-    for item in _media_items(media, "wishlist"):
-        product = item.get("product") or {}
-        wishlist.append(
-            {
-                "id": str(item.get("productId") or product.get("id") or ""),
-                "titel": str(product.get("title") or ""),
-                "autor": author_name(product),
-                "typ": media_name(product.get("mediaType")),
-            }
-        )
+    wishlist = _wishlist_entries(media)
     library = (account.get("library") or {}).get("libraryName") or config.get(
         "library_name", ""
     )
@@ -1527,9 +1592,17 @@ def _cmd_write(
     if not config.get("access_token") or not config.get("username"):
         raise AuthError("Login fehlt – onleihe login.", "onleihe login")
     api = _api()
-    target = _resolve_target(
-        api, config, args.ziel, need_detail=True, action=action
-    )
+    oid, lid, uid, pid = _token_context(config)
+    token = str(config.get("access_token"))
+    if action in {"merke add", "merke remove"} and not (uid and pid):
+        raise AuthError("Der Anmeldung fehlt die Benutzer- oder Profil-ID.")
+    if action == "merke remove":
+        media = _fetch_my_media(api, oid, lid, uid, pid, token)
+        target = _wishlist_target(media, args.ziel)
+    else:
+        target = _resolve_target(
+            api, config, args.ziel, need_detail=True, action=action
+        )
     summary = (
         f'{target.get("titel")} – {target.get("autor") or "unbekannt"} '
         f'({target.get("typ") or "Medium"})'
@@ -1556,11 +1629,12 @@ def _cmd_write(
             return 2
         sys.stderr.write(preview_line + "\n")
         sys.stderr.flush()
-        question = (
-            "Vormerkung verbindlich? [j/N] "
-            if action == "vormerken"
-            else "Ausleihe verbindlich? [j/N] "
-        )
+        question = {
+            "merke add": "Auf den Merkzettel setzen? [j/N] ",
+            "merke remove": "Vom Merkzettel entfernen? [j/N] ",
+            "vormerken": "Vormerkung verbindlich? [j/N] ",
+            "ausleihen": "Ausleihe verbindlich? [j/N] ",
+        }[action]
         answer = _ask(question)
         if answer.strip().lower() not in {"j", "ja"}:
             if as_json:
@@ -1569,9 +1643,25 @@ def _cmd_write(
                 print("Abgebrochen, nichts gesendet.", file=sys.stderr)
             return 0
 
-    oid, lid, uid, pid = _token_context(config)
-    token = str(config.get("access_token"))
     product_id = str(target["id"])
+    if action in {"merke add", "merke remove"}:
+        path = f"/user-application/v1/users/{uid}/wishlists/default/items"
+        if action == "merke remove":
+            response = api.request("DELETE", f"{path}/{product_id}", token=token)
+            message = f'Vom Merkzettel entfernt: {target["titel"]}'
+        else:
+            response = api.request(
+                "POST",
+                path,
+                body={"profileId": pid, "productId": product_id, "isPinned": False},
+                token=token,
+            )
+            message = f'Auf dem Merkzettel: {target["titel"]}'
+        if not 200 <= response.status < 300:
+            raise _write_error(response)
+        data = {**_preview(target, action), "status": "bestaetigt"}
+        return _finish(data, message, as_json)
+
     if action == "vormerken":
         result = _post_reservation(api, oid, lid, uid, pid, product_id, token)
         position = result.get("positionInQueue") or result.get("position")
