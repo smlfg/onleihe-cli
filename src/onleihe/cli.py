@@ -843,12 +843,12 @@ def _fetch_my_account(api: Api, lid: str, token: str) -> dict[str, Any]:
 
 
 def _fetch_my_media(
-    api: Api, oid: str, lid: str, uid: str, token: str
+    api: Api, oid: str, lid: str, uid: str, pid: str, token: str
 ) -> dict[str, Any]:
     response = api.request(
         "GET",
         "/ui/v2/pages/my-media",
-        query={"userId": uid, "onleiheId": oid, "libraryId": lid},
+        query={"userId": uid, "onleiheId": oid, "libraryId": lid, "profileId": pid},
         token=token,
     )
     if response.status in {401, 403}:
@@ -1358,10 +1358,10 @@ def _cmd_konto(args: argparse.Namespace, as_json: bool) -> int:
     if not config.get("access_token") or not config.get("username"):
         raise AuthError("Login fehlt – onleihe login.", "onleihe login")
     api = _api()
-    oid, lid, uid, _pid = _token_context(config)
+    oid, lid, uid, pid = _token_context(config)
     token = str(config.get("access_token"))
     account = _fetch_my_account(api, lid, token)
-    media = _fetch_my_media(api, oid, lid, uid, token)
+    media = _fetch_my_media(api, oid, lid, uid, pid, token)
 
     lends = []
     for item in _media_items(media, "lends"):

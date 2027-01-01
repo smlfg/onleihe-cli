@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from conftest import (
+    PID,
     REPO,
     document_spec,
     run_cli,
@@ -32,6 +33,11 @@ def test_sitzung_installation_login_und_konto(workdir):
 
         konto = run_cli(workdir, server, ["konto"], tty=True)
         assert konto.returncode == 0, konto.combined
+        assert [
+            request.values.get("profileId")
+            for request in server.requests
+            if request.method == "GET" and request.path == "/ui/v2/pages/my-media"
+        ] == [[PID]]
         assert "Konto: testausweis" in konto.combined
         assert "Ausgeliehen (1/15):" in konto.combined
         assert "Der Gesang der Flusskrebse" in konto.combined
